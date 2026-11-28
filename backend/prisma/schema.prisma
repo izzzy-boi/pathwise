@@ -7,6 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ---------- Enums ----------
 
 enum Role {
   STUDENT
@@ -26,6 +27,7 @@ enum Level {
   ADVANCED
 }
 
+// ---------- Users and onboarding ----------
 
 model User {
   id           String   @id @default(uuid())
@@ -35,6 +37,10 @@ model User {
   role         Role     @default(STUDENT)
   year         Int?                              // year of study (1 to 5)
   createdAt    DateTime @default(now()) @map("created_at")
+
+  // password reset (only a hash of the token is stored)
+  resetTokenHash    String?   @map("reset_token_hash")
+  resetTokenExpires DateTime? @map("reset_token_expires")
 
   profile     Profile?
   answers     Answer[]
@@ -48,7 +54,7 @@ model User {
 model Profile {
   id          String   @id @default(uuid())
   userId      String   @unique @map("user_id")
-  signals     Json?                              // structured profile from the AI
+  signals     Json?                             
   weeklyHours Int?     @map("weekly_hours")
   hasLaptop   Boolean? @map("has_laptop")
   updatedAt   DateTime @updatedAt @map("updated_at")
@@ -61,23 +67,23 @@ model Profile {
 model Answer {
   id         String   @id @default(uuid())
   userId     String   @map("user_id")
-  questionId Int      @map("question_id")        // questions live in code or a seed file
+  questionId Int      @map("question_id")       
   text       String
   createdAt  DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // one answer per question per student, so re-answering updates instead of duplicating
   @@unique([userId, questionId])
   @@map("answers")
 }
+
 
 
 model Track {
   id          Int    @id @default(autoincrement())
   name        String @unique
   description String
-  tags        Json                             
+  tags        Json                               
 
   resources  Resource[]
   userTracks UserTrack[]
@@ -104,6 +110,7 @@ model Resource {
   @@index([trackId, position])
   @@map("resources")
 }
+
 
 
 model UserTrack {
@@ -136,6 +143,7 @@ model Progress {
   @@map("progress")
 }
 
+// ---------- Broken link reports ----------
 
 model LinkReport {
   id         String   @id @default(uuid())
