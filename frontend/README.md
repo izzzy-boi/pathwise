@@ -1,16 +1,50 @@
-# React + Vite
+# PathWise
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web app that helps Software Engineering students find a career track that fits them and follow it step by step.
 
-Currently, two official plugins are available:
+## Folders
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```
+pathwise/
+  backend/     Express API + Prisma + PostgreSQL   (runs on http://localhost:4000)
+  frontend/    React + Vite + Tailwind CSS          (runs on http://localhost:5173)
+```
 
-## React Compiler
+## Run it locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+You need Node.js and a PostgreSQL database.
 
-## Expanding the ESLint configuration
+### 1. Backend
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+cd backend
+npm install
+copy .env.example .env        (Mac/Linux: cp .env.example .env)
+```
+Open `.env` and set `DATABASE_URL` and `JWT_SECRET`. Then:
+```
+npx prisma migrate dev
+npx prisma generate
+npm run dev
+```
+Check it: open http://localhost:4000/health and you should see `{"status":"ok"}`.
+
+### 2. Frontend (in a second terminal)
+
+```
+cd frontend
+npm install
+copy .env.example .env        (Mac/Linux: cp .env.example .env)
+npm run dev
+```
+Open http://localhost:5173. The home page should show **API status: connected**.
+
+## Team rules
+
+- Never work on `main`. Create a branch: `git checkout -b feature/short-name`.
+- Pull before you start: `git pull origin main`.
+- Open a pull request and ask one person to review before merging.
+- Never commit `.env`. Share only `.env.example`.
+- Use `npm ci` instead of `npm install` after pulling, so everyone has the same package versions.
+- Do not install `prisma@latest`. The backend uses Prisma 6, pinned in `backend/package.json`.
+- Only the backend engineer changes `backend/prisma/schema.prisma`.
