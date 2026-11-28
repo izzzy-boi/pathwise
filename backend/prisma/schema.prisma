@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum ResourceType {
+  VIDEO
+  ARTICLE
+  TASK
+  PROJECT
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(STUDENT)
+  year         Int?                              // year of study (1 to 5)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  profile     Profile?
+  answers     Answer[]
+  userTracks  UserTrack[]
+  progress    Progress[]
+  linkReports LinkReport[]
+
+  @@map("users")
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  signals     Json?                              // structured profile from the AI
+  weeklyHours Int?     @map("weekly_hours")
+  hasLaptop   Boolean? @map("has_laptop")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  questionId Int      @map("question_id")        // questions live in code or a seed file
+  text       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // one answer per question per student, so re-answering updates instead of duplicating
+  @@unique([userId, questionId])
+  @@map("answers")
+}
+
+
+model Track {
+  id          Int    @id @default(autoincrement())
+  name        String @unique
+  description String
+  tags        Json                             
+
+  resources  Resource[]
+  userTracks UserTrack[]
+
+  @@map("tracks")
+}
+
+model Resource {
+  id         Int          @id @default(autoincrement())
+  trackId    Int          @map("track_id")
+  type       ResourceType
+  title      String
+  url        String
+  estMinutes Int?         @map("est_minutes")
+  level      Level        @default(BEGINNER)
+  position   Int                                  // order inside the track
+  weight     Int          @default(1)             // video 1, article 1, task 2, project 5
+  isActive   Boolean      @default(true) @map("is_active")
+
+  track       Track        @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  progress    Progress[]
+  linkReports LinkReport[]
+
+  @@index([trackId, position])
+  @@map("resources")
+}
+
+
+model UserTrack {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  trackId       Int      @map("track_id")
+  isRecommended Boolean  @default(false) @map("is_recommended")
+  isCurrent     Boolean  @default(false) @map("is_current")
+  startedAt     DateTime @default(now()) @map("started_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, trackId])
+  @@map("user_tracks")
+}
+
+model Progress {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  resourceId  Int      @map("resource_id")
+  proof       String                              // note, code link, screenshot link or project link
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  // a student can complete a step only once
+  @@unique([userId, resourceId])
+  @@map("progress")
+}
+
+
+model LinkReport {
+  id         String   @id @default(uuid())
+  resourceId Int      @map("resource_id")
+  userId     String   @map("user_id")
+  resolved   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resolved])
+  @@map("link_reports")
+}
