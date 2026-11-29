@@ -1,0 +1,200 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import AuthHero from '../components/AuthHero';
+
+const fields = [
+  {
+    name: 'name',
+    label: 'Full name',
+    type: 'text',
+    autoComplete: 'name',
+  },
+  {
+    name: 'email',
+    label: 'Email',
+    type: 'email',
+    autoComplete: 'email',
+    placeholder: 'you@email.com',
+  },
+  {
+    name: 'password',
+    label: 'Password',
+    type: 'password',
+    autoComplete: 'new-password',
+  },
+  {
+    name: 'confirmPassword',
+    label: 'Confirm password',
+    type: 'password',
+    autoComplete: 'new-password',
+  },
+];
+
+const fieldClass =
+  'h-14 w-full rounded-xl border-2 bg-[#0C1017] px-4 text-base focus:border-[#C8F135] focus:outline-2 focus:outline-offset-2 focus:outline-[#C8F135]';
+
+export default function Register() {
+  const [visiblePasswords, setVisiblePasswords] = useState({});
+  const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [passwordLength, setPasswordLength] = useState(0);
+  const filledNodes = Math.min(4, Math.ceil(passwordLength / 4));
+
+  function toggleVisibility(name) {
+    setVisiblePasswords((current) => ({
+      ...current,
+      [name]: !current[name],
+    }));
+  }
+
+  function handlePasswordChange(event) {
+    const { name, value } = event.currentTarget;
+
+    if (name === 'password') {
+      setPasswordLength(value.length);
+    }
+
+    setPasswordMismatch(false);
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const mismatch = values.get('password') !== values.get('confirmPassword');
+
+    setPasswordMismatch(mismatch);
+
+    if (mismatch) {
+      form.elements.namedItem('confirmPassword')?.focus();
+    }
+  }
+
+  return (
+    <main className="grid min-h-dvh bg-[#0C1017] text-[#F2EFE8] lg:grid-cols-[56fr_44fr]">
+      <AuthHero photo="/register-photo.png" />
+
+      <section className="relative -mt-4 flex items-center justify-center rounded-t-3xl bg-[#151B26] px-6 py-10 lg:mt-0 lg:rounded-none lg:px-10">
+        <div className="w-full max-w-105">
+          <ol aria-label="Getting started" className="mb-6 flex gap-4 text-sm">
+            <li aria-current="step" className="font-semibold text-[#C8F135]">
+              Account
+            </li>
+            <li className="text-[#A9B2C3]">Onboarding</li>
+            <li className="text-[#A9B2C3]">Your track</li>
+          </ol>
+
+          <h1 className="text-[32px] leading-tight font-bold">Start your route.</h1>
+          <p className="mt-2 text-[#A9B2C3]">
+            Create your account, then tell us about you.
+          </p>
+
+          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
+            {fields.map(({ name, label, type, autoComplete, placeholder }) => {
+              const id = `register-${name}`;
+              const isPassword = type === 'password';
+              const isMainPassword = name === 'password';
+              const isVisible = Boolean(visiblePasswords[name]);
+              const isInvalid = name === 'confirmPassword' && passwordMismatch;
+              const descriptionId = isInvalid
+                ? 'register-password-error'
+                : isMainPassword
+                  ? 'register-password-length'
+                  : undefined;
+
+              return (
+                <div key={name}>
+                  <label
+                    htmlFor={id}
+                    className="mb-2 block text-xs font-semibold tracking-widest uppercase"
+                  >
+                    {label}
+                  </label>
+
+                  <div className="relative">
+                    <input
+                      id={id}
+                      name={name}
+                      type={isVisible ? 'text' : type}
+                      autoComplete={autoComplete}
+                      placeholder={placeholder}
+                      required
+                      aria-invalid={isInvalid || undefined}
+                      aria-describedby={descriptionId}
+                      onChange={isPassword ? handlePasswordChange : undefined}
+                      className={`${fieldClass} ${isPassword ? 'pr-20' : ''} ${
+                        isInvalid ? 'border-[#FF6F59]' : 'border-[#6B7A94]'
+                      }`}
+                    />
+
+                    {isPassword && (
+                      <button
+                        type="button"
+                        aria-label={`${isVisible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+                        aria-controls={id}
+                        onClick={() => toggleVisibility(name)}
+                        className="absolute top-1 right-1 min-h-12 min-w-12 rounded-lg px-3 text-sm text-[#C8F135] focus-visible:outline-2 focus-visible:outline-[#C8F135]"
+                      >
+                        {isVisible ? 'Hide' : 'Show'}
+                      </button>
+                    )}
+                  </div>
+
+                  {isMainPassword && (
+                    <div className="mt-3">
+                      <div aria-hidden="true" className="relative flex justify-between">
+                        <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#6B7A94]" />
+
+                        {[1, 2, 3, 4].map((node) => (
+                          <span
+                            key={node}
+                            className={`relative size-3 rounded-full border-2 ${
+                              node <= filledNodes
+                                ? 'border-[#C8F135] bg-[#C8F135]'
+                                : 'border-[#6B7A94] bg-[#151B26]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      <p id="register-password-length" className="mt-2 text-sm text-[#A9B2C3]">
+                        Password length: {passwordLength}{' '}
+                        {passwordLength === 1 ? 'character' : 'characters'}
+                      </p>
+                    </div>
+                  )}
+
+                  {isInvalid && (
+                    <p
+                      id="register-password-error"
+                      role="alert"
+                      className="mt-2 text-sm text-[#FF6F59]"
+                    >
+                      Passwords don’t match. Enter the same password in both fields.
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+
+            <button
+              type="submit"
+              className="h-14 w-full rounded-2xl bg-[#C8F135] font-bold text-[#0C1017] hover:bg-[#D5FA5A]"
+            >
+              Create account
+            </button>
+          </form>
+
+          <p className="mt-3 text-center text-sm text-[#A9B2C3]">
+            Already have an account?{' '}
+            <Link
+              to="/login"
+              className="inline-flex min-h-12 items-center font-semibold text-[#C8F135] hover:underline"
+            >
+              Log in
+            </Link>
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}
