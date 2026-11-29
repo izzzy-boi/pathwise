@@ -4,6 +4,9 @@ import Home from './pages/Home';
 import Placeholder from './pages/Placeholder';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import RequireAuth from './components/RequireAuth';
 
 export default function App() {
   return (
@@ -13,12 +16,17 @@ export default function App() {
       
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/reset-password" element={<Placeholder title="Reset password" owner="Victor" />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/onboarding" element={<Placeholder title="Onboarding" owner="Taiwo and Victor" />} />
         <Route path="/tracks" element={<Placeholder title="Recommended tracks" owner="Victor" />} />
         <Route path="/tracks/:id" element={<Placeholder title="Track" owner="Victor" />} />
-        <Route path="/profile" element={<Placeholder title="Profile" owner="Victor" />} />
-        <Route path="/admin" element={<Placeholder title="Admin" owner="Victor" />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/profile" element={<Placeholder title="Profile" owner="Victor" />} />
+        </Route>
+        <Route element={<RequireAuth adminOnly />}>
+          <Route path="/admin" element={<Placeholder title="Admin" owner="Victor" />} />
+        </Route>
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
     </Routes>

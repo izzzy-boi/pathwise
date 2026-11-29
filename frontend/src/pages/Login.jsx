@@ -1,12 +1,40 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthHero from '../components/AuthHero';
+import { useAuth } from '../components/AuthContext';
 
 const fieldClass =
   'h-14 w-full rounded-xl border-2 border-[#6B7A94] bg-[#0C1017] px-4 text-base text-[#F2EFE8] focus:border-[#C8F135] focus:outline-2 focus:outline-offset-2 focus:outline-[#C8F135]';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    setSubmitting(true);
+
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get('email');
+    const password = formData.get('password');
+
+    try {
+      const user = await login(email, password);
+      navigate(
+        location.state?.from || (user.role === 'ADMIN' ? '/admin' : '/onboarding'),
+        { replace: true },
+      );
+    } catch (submitError) {
+      setError(submitError.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <main className="grid min-h-dvh bg-[#0C1017] text-[#F2EFE8] lg:grid-cols-[56fr_44fr]">
@@ -17,7 +45,7 @@ export default function Login() {
           <h1 className="text-[32px] leading-tight font-bold">Find your route.</h1>
           <p className="mt-2 text-[#A9B2C3]">Log in to continue your track.</p>
 
-          <form className="mt-8 space-y-6" onSubmit={(event) => event.preventDefault()}>
+          <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="login-email"
@@ -64,7 +92,7 @@ export default function Login() {
 
               <div className="flex justify-end">
                 <Link
-                  to="/reset-password"
+                  to="/forgot-password"
                   className="inline-flex min-h-12 items-center text-sm text-[#A9B2C3] hover:underline"
                 >
                   Forgot password?
@@ -72,11 +100,18 @@ export default function Login() {
               </div>
             </div>
 
+            {error && (
+              <p role="alert" className="text-sm text-[#FF6F59]">
+                {error}
+              </p>
+            )}
+
             <button
               type="submit"
+              disabled={submitting}
               className="h-14 w-full rounded-2xl bg-[#C8F135] font-bold text-[#0C1017] hover:bg-[#D5FA5A]"
             >
-              Log in <span aria-hidden="true">→</span>
+              {submitting ? 'Logging in…' : 'Log in'} <span aria-hidden="true">→</span>
             </button>
           </form>
 

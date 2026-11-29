@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthHero from '../components/AuthHero';
+import { useAuth } from '../components/AuthContext';
 
 const fields = [
   {
@@ -28,6 +29,14 @@ const fields = [
     type: 'password',
     autoComplete: 'new-password',
   },
+  {
+    name: 'year',
+    label: 'Year of study (optional)',
+    type: 'number',
+    autoComplete: 'off',
+    min: 1,
+    max: 5,
+  },
 ];
 
 const fieldClass =
@@ -37,6 +46,10 @@ export default function Register() {
   const [visiblePasswords, setVisiblePasswords] = useState({});
   const [passwordMismatch, setPasswordMismatch] = useState(false);
   const [passwordLength, setPasswordLength] = useState(0);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { register } = useAuth();
+  const navigate = useNavigate();
   const filledNodes = Math.min(4, Math.ceil(passwordLength / 4));
 
   function toggleVisibility(name) {
@@ -56,16 +69,33 @@ export default function Register() {
     setPasswordMismatch(false);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = new FormData(form);
     const mismatch = values.get('password') !== values.get('confirmPassword');
 
     setPasswordMismatch(mismatch);
+    setError('');
 
     if (mismatch) {
       form.elements.namedItem('confirmPassword')?.focus();
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: values.get('name'),
+        email: values.get('email'),
+        password: values.get('password'),
+        year: values.get('year') || null,
+      });
+      navigate('/onboarding', { replace: true });
+    } catch (submitError) {
+      setError(submitError.message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -89,7 +119,7 @@ export default function Register() {
           </p>
 
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            {fields.map(({ name, label, type, autoComplete, placeholder }) => {
+            {fields.map(({ name, label, type, autoComplete, placeholder, min, max }) => {
               const id = `register-${name}`;
               const isPassword = type === 'password';
               const isMainPassword = name === 'password';
@@ -117,7 +147,9 @@ export default function Register() {
                       type={isVisible ? 'text' : type}
                       autoComplete={autoComplete}
                       placeholder={placeholder}
-                      required
+                      required={name !== 'year'}
+                      min={min}
+                      max={max}
                       aria-invalid={isInvalid || undefined}
                       aria-describedby={descriptionId}
                       onChange={isPassword ? handlePasswordChange : undefined}
@@ -176,11 +208,18 @@ export default function Register() {
               );
             })}
 
+            {error && (
+              <p role="alert" className="text-sm text-[#FF6F59]">
+                {error}
+              </p>
+            )}
+
             <button
               type="submit"
+              disabled={submitting}
               className="h-14 w-full rounded-2xl bg-[#C8F135] font-bold text-[#0C1017] hover:bg-[#D5FA5A]"
             >
-              Create account
+              {submitting ? 'Creating account…' : 'Create account'}
             </button>
           </form>
 
