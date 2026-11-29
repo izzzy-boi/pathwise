@@ -2,14 +2,17 @@ import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Placeholder from './pages/Placeholder';
+import Login from './pages/Login';
+import Register from './pages/Register';
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Placeholder title="Log in" owner="Victor" />} />
-        <Route path="/register" element={<Placeholder title="Sign up" owner="Victor" />} />
         <Route path="/reset-password" element={<Placeholder title="Reset password" owner="Victor" />} />
         <Route path="/onboarding" element={<Placeholder title="Onboarding" owner="Taiwo and Victor" />} />
         <Route path="/tracks" element={<Placeholder title="Recommended tracks" owner="Victor" />} />
