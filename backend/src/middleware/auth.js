@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
+const prisma = require('../db');
 
-// Blocks the request unless a valid "Authorization: Bearer <token>" header is sent.
+
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const [scheme, token] = header.split(' ');
@@ -18,11 +19,31 @@ function requireAuth(req, res, next) {
   }
 }
 
-// Use after requireAuth. Example: router.get('/admin/stats', requireAuth, requireRole('ADMIN'), handler)
+
 function requireRole(...roles) {
-  return (req, res, next) => {
-    if (req.user && roles.includes(req.user.role)) return next();
-    return res.status(403).json({ error: 'You do not have access to this.' });
+  return async (req, res, next) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ error: 'Please log in to continue.' });
+      }
+
+      const user = await prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: { role: true },
+      });
+
+      if (!user) {
+        return res.status(401).json({ error: 'Account not found. Please log in again.' });
+      }
+      if (!roles.includes(user.role)) {
+        return res.status(403).json({ error: 'You do not have access to this.' });
+      }
+
+      req.user.role = user.role;
+      return next();
+    } catch (err) {
+      return next(err);
+    }
   };
 }
 

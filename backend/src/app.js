@@ -8,6 +8,8 @@ if (!process.env.JWT_SECRET) {
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
+const adminRoutes = require('./routes/admin');
+const { requireAuth, requireRole } = require('./middleware/auth');
 
 const app = express();
 
@@ -17,9 +19,11 @@ app.use(express.json());
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/auth', authRoutes);
 
+
+app.use('/admin', requireAuth, requireRole('ADMIN'), adminRoutes);
+
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 
-// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Something went wrong on our side.' });
