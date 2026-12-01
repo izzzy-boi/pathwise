@@ -13,7 +13,7 @@ const { requireAuth, requireRole } = require('./middleware/auth');
 
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.FRONTEND_URL || 'https://pathwise-umber-zeta.vercel.app' || 'http://localhost:5173' }));
 app.use(express.json());
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
