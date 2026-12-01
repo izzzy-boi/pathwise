@@ -1,0 +1,90 @@
+@import "tailwindcss";
+.auth-map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+}
+
+.auth-map {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(100%, 350px);
+  height: auto;
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .auth-map-stage {
+    min-height: 400px;
+  }
+}
+
+.auth-map[data-position="0"] {
+  top: 0;
+  left: 0;
+}
+
+.auth-map[data-position="1"] {
+  top: 24%;
+  right: 0;
+  left: auto;
+}
+
+.auth-map[data-position="2"] {
+  top: auto;
+  bottom: 0;
+  left: 0;
+}
+
+.auth-map[data-position="3"] {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-map {
+    animation: auth-map-cycle 6.5s linear both;
+  }
+
+  .auth-map-origin {
+    animation: auth-map-appear 500ms ease-out both;
+  }
+
+  .auth-map-line {
+    stroke-dasharray: 1;
+    animation: auth-map-draw 650ms ease-out var(--route-delay) both;
+  }
+
+  .auth-map-stop {
+    animation: auth-map-appear 200ms ease-out
+      calc(var(--route-delay) + 650ms) both;
+  }
+}
+
+@keyframes auth-map-cycle {
+  0%, 89% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes auth-map-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes auth-map-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 639px) {
+  .auth-map-stage {
+    min-height: 190px;
+  }
+
+  .auth-map {
+    width: min(100%, 290px);
+  }
+}
