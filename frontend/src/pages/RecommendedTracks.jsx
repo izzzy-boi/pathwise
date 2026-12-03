@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
+import PathWiseLoading from '../components/PathWiseLoading';
+import { RouteArtwork } from '../components/PathWiseBrand';
+import { getTrackStyle } from '../careerTracks';
 
 export default function RecommendedTracks() {
   const navigate = useNavigate();
@@ -42,42 +45,44 @@ export default function RecommendedTracks() {
     }
   }
 
-  if (loading) return <p role="status">Loading your tracks…</p>;
+  if (loading) return <div className="pathwise-journey"><PathWiseLoading>Loading your tracks…</PathWiseLoading></div>;
   if (error) return (
     <div>
-      <p role="alert" className="text-red-700">{error}</p>
-      <button type="button" onClick={() => window.location.reload()} className="mt-4 rounded-lg border px-4 py-2">Retry</button>
+      <p role="alert" className="text-(--danger)">{error}</p>
+      <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-12 rounded-lg border border-(--control-line) px-4">Retry</button>
     </div>
   );
 
   return (
-    <section>
-      <div className="flex items-center justify-between">
+    <section className="pathwise-journey p-5 sm:p-10">
+      <RouteArtwork className="panel-route" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Your recommended tracks</h1>
-        <Link to="/onboarding?redo=1" className="text-sm font-semibold text-indigo-600 underline">Retake the questions</Link>
+        <Link to="/onboarding?redo=1" className="text-sm font-semibold text-(--accent-text) underline">Retake the questions</Link>
       </div>
-      <p className="mt-2 text-slate-600">These suggestions are a guess and can be ignored.</p>
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
+      <p className="mt-2 text-(--muted)">Explore your matches or <a href="#all-tracks" className="text-(--accent-text) underline">see all tracks</a>.</p>
+      <div className="mt-7 grid gap-4 md:grid-cols-2">
         {recommendations.map(({ track, reason }) => (
-          <article key={track.id} className="rounded-xl border p-5">
-            {current === track.id && <p className="mb-2 text-xs font-bold text-green-700">Current track</p>}
+          <article key={track.id} className="pathwise-glass track-result p-5" style={{ '--track-color': getTrackStyle(track.name)?.color }}>
+            {current === track.id && <p className="mb-2 text-xs font-bold text-(--accent-text)">Current track</p>}
             <h2 className="text-xl font-bold">{track.name}</h2>
-            <p className="mt-2 text-sm text-slate-600">{track.description}</p>
-            <p className="mt-4">{reason}</p>
-            <button type="button" disabled={choosing !== null} onClick={() => choose(track.id)} className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-60">
+            <p className="mt-2 text-sm text-(--muted)">{track.description}</p>
+            <h3 className="mt-4 text-sm font-semibold text-(--accent-text)">Why this fits you</h3>
+            <p className="mt-1">{reason}</p>
+            <button type="button" disabled={choosing !== null} onClick={() => choose(track.id)} className="mt-5 min-h-12 rounded-lg bg-(--accent) px-4 font-semibold text-(--action-ink) disabled:opacity-60">
               {choosing === track.id ? 'Choosing…' : 'Choose this track'}
             </button>
           </article>
         ))}
       </div>
-      <h2 className="mt-10 text-2xl font-bold">See all tracks</h2>
+      <h2 id="all-tracks" className="mt-10 text-2xl font-bold">See all tracks</h2>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {allTracks.map((track) => (
-          <article key={track.id} className="rounded-xl border p-5">
-            {current === track.id && <p className="mb-2 text-xs font-bold text-green-700">Current track</p>}
+          <article key={track.id} className="pathwise-glass track-result p-5" style={{ '--track-color': getTrackStyle(track.name)?.color }}>
+            {current === track.id && <p className="mb-2 text-xs font-bold text-(--accent-text)">Current track</p>}
             <h3 className="font-bold">{track.name}</h3>
-            <p className="mt-2 text-sm text-slate-600">{track.description}</p>
-            <button type="button" disabled={choosing !== null} onClick={() => choose(track.id)} className="mt-4 rounded-lg border px-4 py-2 disabled:opacity-60">
+            <p className="mt-2 text-sm text-(--muted)">{track.description}</p>
+            <button type="button" disabled={choosing !== null} onClick={() => choose(track.id)} className="mt-4 min-h-12 rounded-lg border border-(--control-line) px-4 disabled:opacity-60">
               Choose this track
             </button>
           </article>

@@ -25,9 +25,9 @@ export default function ForgotPassword() {
   }
 
   return (
-    <section className="mx-auto max-w-md">
+    <section className="pathwise-glass mx-auto max-w-lg p-5 sm:p-9">
       <h1 className="text-3xl font-bold">Reset your password</h1>
-      <p className="mt-2 text-slate-600">Enter your email and we’ll send a reset link if an account exists.</p>
+      <p className="mt-2 text-(--muted)">Enter your email and we’ll send a reset link if an account exists.</p>
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
         <label className="block">
@@ -39,23 +39,23 @@ export default function ForgotPassword() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2"
+            className="min-h-12 w-full rounded-lg border border-(--control-line) bg-(--canvas) px-3 text-base"
           />
         </label>
 
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+        {error && <p role="alert" className="text-sm text-(--danger)">{error}</p>}
+        {message && <p role="status" className="text-sm text-(--success)">{message}</p>}
 
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-60"
+          className="min-h-12 rounded-lg bg-(--accent) px-4 font-semibold text-(--action-ink) disabled:opacity-60"
         >
           {submitting ? 'Sending…' : 'Send reset link'}
         </button>
       </form>
 
-      <Link to="/login" className="mt-4 inline-block text-sm text-indigo-600 hover:underline">
+      <Link to="/login" className="mt-4 inline-block text-sm text-(--accent-text) hover:underline">
         Back to log in
       </Link>
     </section>

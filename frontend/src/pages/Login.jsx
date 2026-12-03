@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthHero from '../components/AuthHero';
+import { RouteArtwork } from '../components/PathWiseBrand';
 import { useAuth } from '../components/AuthContext';
 
 const fieldClass =
-  'h-14 w-full rounded-xl border-2 border-[#6B7A94] bg-[#0C1017] px-4 text-base text-[#F2EFE8] focus:border-[#C8F135] focus:outline-2 focus:outline-offset-2 focus:outline-[#C8F135]';
+  'h-14 w-full rounded-xl border-2 border-(--control-line) bg-(--canvas) px-4 text-base text-(--ink) focus:border-(--accent-text) focus:outline-2 focus:outline-offset-2 focus:outline-(--accent-text)';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
@@ -37,13 +38,14 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-dvh bg-[#0C1017] text-[#F2EFE8] lg:grid-cols-[56fr_44fr]">
+    <main className="grid min-h-dvh bg-(--canvas) text-(--ink) lg:grid-cols-[56fr_44fr]">
       <AuthHero photo="/login-photo.png" />
 
-      <section className="relative -mt-4 flex items-center justify-center rounded-t-3xl bg-[#151B26] px-6 py-10 lg:mt-0 lg:rounded-none lg:px-10">
+      <section className="auth-panel relative -mt-4 flex items-center justify-center rounded-t-3xl bg-(--panel) px-6 py-10 lg:mt-0 lg:rounded-none lg:px-10">
+        <RouteArtwork className="panel-route" />
         <div className="w-full max-w-105">
           <h1 className="text-[32px] leading-tight font-bold">Find your route.</h1>
-          <p className="mt-2 text-[#A9B2C3]">Log in to continue your track.</p>
+          <p className="mt-2 text-(--muted)">Log in to continue your track.</p>
 
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
             <div>
@@ -84,7 +86,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute top-1 right-1 min-h-12 min-w-12 rounded-lg px-3 text-sm text-[#C8F135]"
+                  className="absolute top-1 right-1 min-h-12 min-w-12 rounded-lg px-3 text-sm text-(--accent-text)"
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -93,7 +95,7 @@ export default function Login() {
               <div className="flex justify-end">
                 <Link
                   to="/forgot-password"
-                  className="inline-flex min-h-12 items-center text-sm text-[#A9B2C3] hover:underline"
+                  className="inline-flex min-h-12 items-center text-sm text-(--muted) hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -101,7 +103,7 @@ export default function Login() {
             </div>
 
             {error && (
-              <p role="alert" className="text-sm text-[#FF6F59]">
+              <p role="alert" className="text-sm text-(--danger)">
                 {error}
               </p>
             )}
@@ -109,17 +111,17 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-14 w-full rounded-2xl bg-[#C8F135] font-bold text-[#0C1017] hover:bg-[#D5FA5A]"
+              className="h-14 w-full rounded-2xl bg-(--accent) font-bold text-(--action-ink) hover:bg-(--accent-hover)"
             >
               {submitting ? 'Logging in…' : 'Log in'} <span aria-hidden="true">→</span>
             </button>
           </form>
 
-          <p className="mt-3 text-center text-sm text-[#A9B2C3]">
+          <p className="mt-3 text-center text-sm text-(--muted)">
             New here?{' '}
             <Link
               to="/register"
-              className="inline-flex min-h-12 items-center font-semibold text-[#C8F135] hover:underline"
+              className="inline-flex min-h-12 items-center font-semibold text-(--accent-text) hover:underline"
             >
               Create account
             </Link>

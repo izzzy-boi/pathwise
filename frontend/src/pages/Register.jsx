@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthHero from '../components/AuthHero';
+import { RouteArtwork } from '../components/PathWiseBrand';
 import { useAuth } from '../components/AuthContext';
 
 const fields = [
@@ -40,7 +41,7 @@ const fields = [
 ];
 
 const fieldClass =
-  'h-14 w-full rounded-xl border-2 bg-[#0C1017] px-4 text-base focus:border-[#C8F135] focus:outline-2 focus:outline-offset-2 focus:outline-[#C8F135]';
+  'h-14 w-full rounded-xl border-2 bg-(--canvas) px-4 text-base focus:border-(--accent-text) focus:outline-2 focus:outline-offset-2 focus:outline-(--accent-text)';
 
 export default function Register() {
   const [visiblePasswords, setVisiblePasswords] = useState({});
@@ -100,21 +101,22 @@ export default function Register() {
   }
 
   return (
-    <main className="grid min-h-dvh bg-[#0C1017] text-[#F2EFE8] lg:grid-cols-[56fr_44fr]">
+    <main className="grid min-h-dvh bg-(--canvas) text-(--ink) lg:grid-cols-[56fr_44fr]">
       <AuthHero photo="/register-photo.png" />
 
-      <section className="relative -mt-4 flex items-center justify-center rounded-t-3xl bg-[#151B26] px-6 py-10 lg:mt-0 lg:rounded-none lg:px-10">
+      <section className="auth-panel relative -mt-4 flex items-center justify-center rounded-t-3xl bg-(--panel) px-6 py-10 lg:mt-0 lg:rounded-none lg:px-10">
+        <RouteArtwork className="panel-route" />
         <div className="w-full max-w-105">
           <ol aria-label="Getting started" className="mb-6 flex gap-4 text-sm">
-            <li aria-current="step" className="font-semibold text-[#C8F135]">
+            <li aria-current="step" className="font-semibold text-(--accent-text)">
               Account
             </li>
-            <li className="text-[#A9B2C3]">Onboarding</li>
-            <li className="text-[#A9B2C3]">Your track</li>
+            <li className="text-(--muted)">Onboarding</li>
+            <li className="text-(--muted)">Your track</li>
           </ol>
 
           <h1 className="text-[32px] leading-tight font-bold">Start your route.</h1>
-          <p className="mt-2 text-[#A9B2C3]">
+          <p className="mt-2 text-(--muted)">
             Create your account, then tell us about you.
           </p>
 
@@ -147,7 +149,7 @@ export default function Register() {
                         name={name}
                         required
                         defaultValue=""
-                        className={`${fieldClass} border-[#6B7A94]`}
+                        className={`${fieldClass} border-(--control-line)`}
                       >
                         <option value="" disabled>Select your year</option>
                         {[1, 2, 3, 4, 5].map((year) => (
@@ -168,7 +170,7 @@ export default function Register() {
                         aria-describedby={descriptionId}
                         onChange={isPassword ? handlePasswordChange : undefined}
                         className={`${fieldClass} ${isPassword ? 'pr-20' : ''} ${
-                          isInvalid ? 'border-[#FF6F59]' : 'border-[#6B7A94]'
+                          isInvalid ? 'border-(--danger)' : 'border-(--control-line)'
                         }`}
                       />
                     )}
@@ -179,7 +181,7 @@ export default function Register() {
                         aria-label={`${isVisible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
                         aria-controls={id}
                         onClick={() => toggleVisibility(name)}
-                        className="absolute top-1 right-1 min-h-12 min-w-12 rounded-lg px-3 text-sm text-[#C8F135] focus-visible:outline-2 focus-visible:outline-[#C8F135]"
+                        className="absolute top-1 right-1 min-h-12 min-w-12 rounded-lg px-3 text-sm text-(--accent-text) focus-visible:outline-2 focus-visible:outline-(--accent-text)"
                       >
                         {isVisible ? 'Hide' : 'Show'}
                       </button>
@@ -189,21 +191,21 @@ export default function Register() {
                   {isMainPassword && (
                     <div className="mt-3">
                       <div aria-hidden="true" className="relative flex justify-between">
-                        <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#6B7A94]" />
+                        <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-(--control-line)" />
 
                         {[1, 2, 3, 4].map((node) => (
                           <span
                             key={node}
                             className={`relative size-3 rounded-full border-2 ${
                               node <= filledNodes
-                                ? 'border-[#C8F135] bg-[#C8F135]'
-                                : 'border-[#6B7A94] bg-[#151B26]'
+                                ? 'border-(--accent-text) bg-(--accent)'
+                                : 'border-(--control-line) bg-(--panel)'
                             }`}
                           />
                         ))}
                       </div>
 
-                      <p id="register-password-length" className="mt-2 text-sm text-[#A9B2C3]">
+                      <p id="register-password-length" className="mt-2 text-sm text-(--muted)">
                         Password length: {passwordLength}{' '}
                         {passwordLength === 1 ? 'character' : 'characters'}
                       </p>
@@ -214,7 +216,7 @@ export default function Register() {
                     <p
                       id="register-password-error"
                       role="alert"
-                      className="mt-2 text-sm text-[#FF6F59]"
+                      className="mt-2 text-sm text-(--danger)"
                     >
                       Passwords don’t match. Enter the same password in both fields.
                     </p>
@@ -224,7 +226,7 @@ export default function Register() {
             })}
 
             {error && (
-              <p role="alert" className="text-sm text-[#FF6F59]">
+              <p role="alert" className="text-sm text-(--danger)">
                 {error}
               </p>
             )}
@@ -232,17 +234,17 @@ export default function Register() {
             <button
               type="submit"
               disabled={submitting}
-              className="h-14 w-full rounded-2xl bg-[#C8F135] font-bold text-[#0C1017] hover:bg-[#D5FA5A]"
+              className="h-14 w-full rounded-2xl bg-(--accent) font-bold text-(--action-ink) hover:bg-(--accent-hover)"
             >
               {submitting ? 'Creating account…' : 'Create account'}
             </button>
           </form>
 
-          <p className="mt-3 text-center text-sm text-[#A9B2C3]">
+          <p className="mt-3 text-center text-sm text-(--muted)">
             Already have an account?{' '}
             <Link
               to="/login"
-              className="inline-flex min-h-12 items-center font-semibold text-[#C8F135] hover:underline"
+              className="inline-flex min-h-12 items-center font-semibold text-(--accent-text) hover:underline"
             >
               Log in
             </Link>
