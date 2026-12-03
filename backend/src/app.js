@@ -14,11 +14,12 @@ const trackRoutes = require('./routes/tracks');
 const { requireAuth, requireRole } = require('./middleware/auth');
 
 const app = express();
-const allowedOrigins = new Set(
-  (process.env.FRONTEND_URL || 'http://localhost:5173')
-    .split(',')
-    .map((url) => new URL(url.trim()).origin),
-);
+const allowedOrigins = new Set(['https://pathwise-umber-zeta.vercel.app']);
+for (const value of (process.env.FRONTEND_URL || '').split(',')) {
+  if (!value.trim()) continue;
+  const url = new URL(value.trim());
+  if (url.protocol === 'http:' || url.protocol === 'https:') allowedOrigins.add(url.origin);
+}
 if (process.env.NODE_ENV !== 'production') {
   allowedOrigins.add('http://localhost:5173');
   allowedOrigins.add('http://127.0.0.1:5173');

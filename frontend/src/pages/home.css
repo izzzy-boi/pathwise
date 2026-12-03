@@ -130,19 +130,81 @@
   letter-spacing: -.04em;
 }
 
+.home-section-heading {
+  max-width: 38rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.home-process {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  border: 1px solid var(--line);
+  border-radius: clamp(1.25rem, 3vw, 2rem);
+  background: radial-gradient(ellipse at top, var(--glow), transparent 64%), var(--inset);
+}
+
 .home-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 4vw, 3.5rem);
-  margin-top: 2rem;
+  gap: clamp(.9rem, 2vw, 1.6rem);
+  margin-top: clamp(1.25rem, 4vw, 2.75rem);
 }
 
-.home-steps li {
-  position: relative;
-  border-top: 1px solid var(--line);
-  padding-top: 1.15rem;
+.home-steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 8%);
 }
 
+.home-steps > li > p { margin-bottom: 1.15rem; }
+
+.step-preview {
+  display: grid;
+  align-self: stretch;
+  gap: .4rem;
+  margin-top: auto;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--inset);
+}
+
+.step-preview > span {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .36rem .5rem;
+  border-radius: .4rem;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.step-preview i {
+  width: .55rem;
+  height: .55rem;
+  flex: none;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+}
+
+.step-preview .step-preview-current {
+  background: var(--selected);
+  color: var(--selected-ink);
+  font-weight: 700;
+}
+
+.step-preview-current i {
+  border-color: var(--accent-text);
+  background: var(--accent);
+}
 .home-station {
   display: grid;
   place-items: center;
@@ -200,20 +262,70 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 1.4rem 3rem;
-  flex-wrap: wrap;
-  padding: clamp(1.5rem, 5vw, 3.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .76fr);
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+  padding: clamp(1.5rem, 5vw, 4rem);
   border: 1px solid var(--line);
-  border-radius: 1.5rem;
-  background: var(--inset);
+  border-radius: clamp(1.25rem, 3vw, 2rem);
+  background: linear-gradient(120deg, var(--inset) 42%, var(--cool-glow));
 }
 
 .home-about p { max-width: 49ch; }
-.home-about .panel-route { width: min(70%, 22rem); }
+.home-about .pathwise-cta { margin-top: 1.35rem; }
+.home-about-map {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  min-height: 14rem;
+  padding: 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 1.05rem;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
 
+.home-about-map .route-artwork {
+  position: absolute;
+  width: 92%;
+  right: -20%;
+  bottom: 0;
+  z-index: -1;
+  opacity: .50;
+}
+
+.home-about-map ol {
+  display: grid;
+  gap: .4rem;
+  margin-inline-start: .35rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 1px solid var(--accent-text);
+}
+
+.home-about-map li {
+  position: relative;
+  width: fit-content;
+  padding: .48rem .65rem;
+  border-radius: .4rem;
+  background: var(--panel);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.home-about-map li::before {
+  position: absolute;
+  content: '';
+  top: 50%;
+  inset-inline-start: -1.58rem;
+  width: .6rem;
+  height: .6rem;
+  transform: translateY(-50%);
+  border: 1px solid var(--accent-text);
+  border-radius: 50%;
+  background: var(--accent);
+}
 .home-footer {
   display: flex;
   flex-wrap: wrap;
@@ -231,7 +343,7 @@
   .home-hero { align-items: center; }
   .hero-overlay { background: linear-gradient(0deg, #0c1017f5, #0c1017ca 58%, #0c101765); }
   .hero-video-control { bottom: .8rem; right: .8rem; }
-  .home-steps { grid-template-columns: 1fr; }
+  .home-steps, .home-about { grid-template-columns: 1fr; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -303,4 +415,10 @@
 @media (width < 58rem) {
   .home-hero { gap: 1.5rem; }
   .hero-track-map { min-height: 13rem; }
+}
+
+.home-page { overflow: clip; }
+
+@media (min-width: 42.01rem) and (max-width: 52rem) {
+  .home-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

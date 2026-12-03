@@ -2,7 +2,7 @@
 // Usage:  const data = await api.get('/health')
 //         const { user, token } = await api.post('/auth/login', { email, password })
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const API_URL = (import.meta.env.VITE_API_URL?.trim() || 'http://localhost:4000').replace(/\/+$/, '');
 const TOKEN_KEY = 'pathwise_token';
 
 export function getToken() {
@@ -23,8 +23,9 @@ export function setToken(token) {
 }
 
 async function request(path, { method = 'GET', body } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
-  const token = getToken();
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = path === '/health' ? null : getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let response;
