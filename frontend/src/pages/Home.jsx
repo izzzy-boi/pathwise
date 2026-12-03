@@ -2,20 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { MotionConfig, motion, useReducedMotion } from 'motion/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from 'motion/react';
 import { useAuth } from '../components/AuthContext';
 import { PathWiseBrand, RouteArtwork } from '../components/PathWiseBrand';
 import { careerTracks } from '../careerTracks';
 import './home.css';
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const steps = [
-  ['Tell us about yourself', 'Answer one question at a time about what you enjoy, how you work, and how much time you can spend learning.'],
-  ['Compare your matches', 'See which tracks might suit you and why. Browse all five and choose the one you want to explore.'],
-  ['Follow your roadmap', 'Work through resources and practice tasks in order, at a pace that fits around your studies.'],
+  {
+    title: 'Tell us what you enjoy',
+    description: 'Answer short questions about the work you like, your goals, and the time you can make for learning.',
+    preview: ['Build an interface', 'Solve a logic problem', 'Test an app'],
+  },
+  {
+    title: 'Compare your matches',
+    description: 'See why a track might fit your answers. You can compare the suggestions and choose any of the five tracks.',
+    preview: ['Your interests', 'Your work style', 'What you want to learn'],
+  },
+  {
+    title: 'Start your roadmap',
+    description: 'Use the resources and practice tasks for your track to decide what to learn first.',
+    preview: ['Learn a concept', 'Try it in practice', 'Build a small project'],
+  },
 ];
-
 const trackDescriptions = {
   frontend: 'Build websites and interfaces people can see and use.',
   backend: 'Build APIs, databases, and the logic that powers apps.',
@@ -41,6 +53,11 @@ function HomeHero({ startPath, startLabel }) {
         stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
+      });
+      gsap.to(hero.current.querySelector('.hero-route'), {
+        yPercent: 18,
+        ease: 'none',
+        scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
       });
     }, hero);
     return () => media.revert();
@@ -107,63 +124,97 @@ function HomeHero({ startPath, startLabel }) {
 }
 
 export default function Home() {
+  const page = useRef(null);
   const { user } = useAuth();
-  const reduceMotion = useReducedMotion();
   const startPath = user ? '/onboarding' : '/register';
   const startLabel = user ? 'Continue your journey' : 'Find my track';
-  const reveal = reduceMotion ? undefined : { opacity: 0.85, y: 14 };
+
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      for (const section of page.current.querySelectorAll('[data-scroll-section]')) {
+        const items = Array.from(section.querySelectorAll('[data-slide]'));
+        gsap.from(items, {
+          x: (index) => index % 2 === 0 ? -26 : 26,
+          y: 14,
+          opacity: 0.4,
+          duration: 0.68,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: section, start: 'clamp(top 89%)', once: true },
+        });
+      }
+    });
+    return () => media.revert();
+  }, { scope: page });
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="home-page">
-        <HomeHero startPath={startPath} startLabel={startLabel} />
+    <div ref={page} className="home-page">
+      <HomeHero startPath={startPath} startLabel={startLabel} />
 
-        <motion.section id="how-it-works" className="home-section" aria-labelledby="how-title"
-          initial={reveal} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}>
+      <section id="how-it-works" className="home-section home-process" aria-labelledby="how-title" data-scroll-section>
+        <header className="home-section-heading" data-slide>
           <h2 id="how-title">How it works</h2>
-          <ol className="home-steps">
-            {steps.map(([title, description], index) => (
-              <li key={title}>
-                <span className="home-station" aria-hidden="true">{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </li>
-            ))}
-          </ol>
-        </motion.section>
+          <p>Three stops from your first answer to a plan you can follow.</p>
+        </header>
+        <ol className="home-steps">
+          {steps.map(({ title, description, preview }, index) => (
+            <li key={title} data-slide>
+              <span className="home-station" aria-hidden="true">{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <div className="step-preview" aria-hidden="true">
+                {preview.map((item, position) => (
+                  <span key={item} className={position === 0 ? 'step-preview-current' : undefined}>
+                    <i />{item}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <motion.section id="career-tracks" className="home-section home-tracks" aria-labelledby="tracks-title"
-          initial={reveal} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}>
+      <section id="career-tracks" className="home-section home-tracks" aria-labelledby="tracks-title" data-scroll-section>
+        <header className="home-section-heading" data-slide>
           <h2 id="tracks-title">Explore the five tracks</h2>
-          <ul className="home-track-grid">
-            {careerTracks.map(({ id, name, color }) => (
-              <li key={id} style={{ '--track-color': color }}>
-                <h3><span aria-hidden="true" />{name}</h3>
-                <p>{trackDescriptions[id]}</p>
-              </li>
-            ))}
-          </ul>
-        </motion.section>
+        </header>
+        <ul className="home-track-grid">
+          {careerTracks.map(({ id, name, color }) => (
+            <li key={id} style={{ '--track-color': color }} data-slide>
+              <h3><span aria-hidden="true" />{name}</h3>
+              <p>{trackDescriptions[id]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <motion.section id="about" className="home-section home-about" aria-labelledby="about-title"
-          initial={reveal} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }}>
-          <RouteArtwork className="panel-route" />
-          <div>
-            <h2 id="about-title">About PathWise</h2>
-            <p>PathWise helps software engineering students turn their interests into a learning plan. Recommendations give you a starting point, and you decide which track to follow.</p>
-          </div>
+      <section id="about" className="home-section home-about" aria-labelledby="about-title" data-scroll-section>
+        <div className="home-about-copy" data-slide>
+          <h2 id="about-title">About PathWise</h2>
+          <p>PathWise is built for software engineering students who are figuring out where they fit in tech. It connects what you enjoy doing with a track you can explore and gives you a place to start learning.</p>
+          <p>Each recommendation explains why it might suit you. The choice of which track to follow is yours.</p>
           <Link className="pathwise-cta" to={startPath}>{startLabel} <span aria-hidden="true">↗</span></Link>
-        </motion.section>
+        </div>
+        <div className="home-about-map" data-slide>
+          <RouteArtwork />
+          <ol aria-label="Your learning journey">
+            <li>Your interests</li>
+            <li>Your track</li>
+            <li>Your learning plan</li>
+          </ol>
+        </div>
+      </section>
 
-        <footer className="home-footer">
-          <PathWiseBrand />
-          <nav aria-label="Footer navigation">
-            <a href="#how-it-works">How it works</a>
-            <a href="#career-tracks">Career tracks</a>
-            <a href="#about">About</a>
-          </nav>
-        </footer>
-      </div>
-    </MotionConfig>
+      <footer className="home-footer" data-scroll-section>
+        <div data-slide><PathWiseBrand /></div>
+        <nav aria-label="Footer navigation" data-slide>
+          <a href="#how-it-works">How it works</a>
+          <a href="#career-tracks">Career tracks</a>
+          <a href="#about">About</a>
+        </nav>
+      </footer>
+    </div>
   );
 }
