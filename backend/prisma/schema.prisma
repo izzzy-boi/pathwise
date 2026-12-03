@@ -119,6 +119,7 @@ model UserTrack {
   trackId       Int      @map("track_id")
   isRecommended Boolean  @default(false) @map("is_recommended")
   isCurrent     Boolean  @default(false) @map("is_current")
+  reason        String?
   startedAt     DateTime @default(now()) @map("started_at")
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)

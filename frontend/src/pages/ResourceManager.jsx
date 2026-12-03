@@ -56,6 +56,8 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
     const url = String(fields.get('url')).trim();
     const trackId = isEditing ? resource.trackId : fields.get('trackId');
     const type = fields.get('type');
+    const level = fields.get('level');
+    const estMinutes = fields.get('estMinutes');
 
     if (title.length < 3 || title.length > 200) {
       setError('Title must be 3 to 200 characters.');
@@ -74,7 +76,15 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
       return;
     }
 
-    onSave({ ...resource, title, url, trackId: Number(trackId), type });
+    onSave({
+      ...resource,
+      title,
+      url,
+      trackId: Number(trackId),
+      type,
+      level,
+      estMinutes: estMinutes ? Number(estMinutes) : null,
+    });
   }
 
   return (
@@ -153,6 +163,37 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
             defaultValue={resource.url}
             placeholder="https://example.com/resource"
             required
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="resource-level" className="block text-sm font-semibold">
+            Level
+          </label>
+          <select
+            id="resource-level"
+            name="level"
+            defaultValue={resource.level || 'BEGINNER'}
+            className={inputClass}
+          >
+            <option value="BEGINNER">Beginner</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+            <option value="ADVANCED">Advanced</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="resource-minutes" className="block text-sm font-semibold">
+            Estimated minutes
+          </label>
+          <input
+            id="resource-minutes"
+            name="estMinutes"
+            type="number"
+            min="1"
+            max="1000"
+            defaultValue={resource.estMinutes ?? ''}
             className={inputClass}
           />
         </div>
@@ -240,9 +281,9 @@ export default function ResourceManager() {
     }
   }
 
-  function saveResource({ id, trackId, title, url, type }) {
+  function saveResource({ id, trackId, title, url, type, level, estMinutes }) {
     return mutate(async () => {
-      const fields = { title, url, type };
+      const fields = { title, url, type, level, estMinutes };
       const { resource } = id
         ? await api.put(`/admin/resources/${id}`, fields)
         : await api.post('/admin/resources', { ...fields, trackId });
@@ -455,9 +496,21 @@ export default function ResourceManager() {
                           <h3 className={`break-words font-semibold ${!resource.isActive ? 'text-[#A9B2C3]' : ''}`}>
                             {resource.title}
                           </h3>
-                          <p className="mt-1 break-words text-sm text-[#A9B2C3]">
-                            {new URL(resource.url).hostname}
-                          </p>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#A9B2C3]">
+                            <a
+                              href={resource.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="break-words underline hover:text-[#C8F135]"
+                            >
+                              {new URL(resource.url).hostname}
+                            </a>
+                            <span>{resource.level?.toLowerCase()}</span>
+                            {resource.estMinutes && <span>{resource.estMinutes} min</span>}
+                            {resource._count?.linkReports > 0 && (
+                              <span>{resource._count.linkReports} broken-link report(s)</span>
+                            )}
+                          </div>
                         </div>
 
                         <span className="col-start-1 row-start-2 w-fit rounded-md border border-[#364154] px-2 py-1 text-xs text-[#A9B2C3] lg:col-start-2 lg:row-start-1">

@@ -9,18 +9,31 @@ const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
+const onboardingRoutes = require('./routes/onboarding');
+const trackRoutes = require('./routes/tracks');
 const { requireAuth, requireRole } = require('./middleware/auth');
 
 const app = express();
+const allowedOrigins = new Set(
+  (process.env.FRONTEND_URL || 'http://localhost:5173')
+    .split(',')
+    .map((url) => new URL(url.trim()).origin),
+);
+if (process.env.NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
 
-app.use(cors({ origin: process.env.FRONTEND_URL || 'https://pathwise-umber-zeta.vercel.app' || 'http://localhost:5173' }));
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
+}));
 app.use(express.json());
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/auth', authRoutes);
-
-
 app.use('/admin', requireAuth, requireRole('ADMIN'), adminRoutes);
+app.use('/onboarding', requireAuth, onboardingRoutes);
+app.use('/tracks', requireAuth, trackRoutes);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 

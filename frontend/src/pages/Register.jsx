@@ -31,8 +31,8 @@ const fields = [
   },
   {
     name: 'year',
-    label: 'Year of study (optional)',
-    type: 'number',
+    label: 'Year of study',
+    type: 'select',
     autoComplete: 'off',
     min: 1,
     max: 5,
@@ -141,22 +141,37 @@ export default function Register() {
                   </label>
 
                   <div className="relative">
-                    <input
-                      id={id}
-                      name={name}
-                      type={isVisible ? 'text' : type}
-                      autoComplete={autoComplete}
-                      placeholder={placeholder}
-                      required={name !== 'year'}
-                      min={min}
-                      max={max}
-                      aria-invalid={isInvalid || undefined}
-                      aria-describedby={descriptionId}
-                      onChange={isPassword ? handlePasswordChange : undefined}
-                      className={`${fieldClass} ${isPassword ? 'pr-20' : ''} ${
-                        isInvalid ? 'border-[#FF6F59]' : 'border-[#6B7A94]'
-                      }`}
-                    />
+                    {type === 'select' ? (
+                      <select
+                        id={id}
+                        name={name}
+                        required
+                        defaultValue=""
+                        className={`${fieldClass} border-[#6B7A94]`}
+                      >
+                        <option value="" disabled>Select your year</option>
+                        {[1, 2, 3, 4, 5].map((year) => (
+                          <option key={year} value={year}>Year {year}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        id={id}
+                        name={name}
+                        type={isVisible ? 'text' : type}
+                        autoComplete={autoComplete}
+                        placeholder={placeholder}
+                        required
+                        min={min}
+                        max={max}
+                        aria-invalid={isInvalid || undefined}
+                        aria-describedby={descriptionId}
+                        onChange={isPassword ? handlePasswordChange : undefined}
+                        className={`${fieldClass} ${isPassword ? 'pr-20' : ''} ${
+                          isInvalid ? 'border-[#FF6F59]' : 'border-[#6B7A94]'
+                        }`}
+                      />
+                    )}
 
                     {isPassword && (
                       <button

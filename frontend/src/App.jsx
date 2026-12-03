@@ -8,6 +8,8 @@ import ResourceManager from './pages/ResourceManager';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import RequireAuth from './components/RequireAuth';
+import Onboarding from './pages/Onboarding';
+import RecommendedTracks from './pages/RecommendedTracks';
 
 export default function App() {
   return (
@@ -23,8 +25,10 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/onboarding" element={<Placeholder title="Onboarding" owner="Taiwo and Victor" />} />
-        <Route path="/tracks" element={<Placeholder title="Recommended tracks" owner="Victor" />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/tracks" element={<RecommendedTracks />} />
+        </Route>
         <Route path="/tracks/:id" element={<Placeholder title="Track" owner="Victor" />} />
         <Route element={<RequireAuth />}>
           <Route path="/profile" element={<Placeholder title="Profile" owner="Victor" />} />
