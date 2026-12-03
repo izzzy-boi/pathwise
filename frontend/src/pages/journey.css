@@ -1,0 +1,38 @@
+.pathwise-journey {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+
+
+  border-radius: 1.5rem;
+  background: radial-gradient(ellipse at 85% 0%, var(--glow) 0%, transparent 45%),
+    radial-gradient(ellipse at 0% 85%, var(--cool-glow) 0%, transparent 55%), var(--canvas);
+}
+.pathwise-glass {
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow);
+}
+.pathwise-option {
+  border-color: var(--control-line);
+  background: color-mix(in srgb, var(--canvas) 70%, transparent);
+}
+.pathwise-option:has(:checked) {
+  border-color: var(--accent-text);
+  background: var(--selected);
+}
+.pathwise-journey :focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+@keyframes pathwise-travel {
+  from { transform: translateX(0); }
+  to { transform: translateX(9rem); }
+}
+@keyframes pathwise-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

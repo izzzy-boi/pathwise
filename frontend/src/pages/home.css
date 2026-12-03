@@ -1,0 +1,306 @@
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/outfit-latin.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+.site-content-home {
+  max-width: 85rem;
+}
+
+.site-content-home > .shell-route {
+  display: none;
+}
+
+.home-page h1,
+.home-page h2 {
+  font-family: Outfit, var(--display-font);
+}
+
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(34rem, 67vh, 43rem);
+  padding: clamp(1.5rem, 6vw, 5.25rem);
+  padding-bottom: clamp(5rem, 8vw, 7rem);
+  overflow: hidden;
+  border-radius: clamp(1.25rem, 3vw, 2.25rem);
+  background: #0c1017;
+  color: #f2efe8;
+  color-scheme: dark;
+  box-shadow: var(--shadow);
+}
+
+.hero-video,
+.hero-overlay {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-video {
+  object-fit: cover;
+  object-position: 63% center;
+}
+
+.hero-overlay {
+  z-index: -1;
+  background: linear-gradient(90deg, #0c1017fa 6%, #0c1017e8 37%, #0c10176e 75%, #0c101745),
+    linear-gradient(0deg, #0c1017da, transparent 60%);
+}
+
+.hero-route {
+  position: absolute;
+  right: -4%;
+  top: 0;
+  z-index: -1;
+  width: min(67%, 38rem);
+  color: #c8f135;
+  opacity: .32;
+}
+
+.home-copy {
+  max-width: 46rem;
+}
+
+.home-copy h1 {
+  font-size: clamp(2.65rem, 6.4vw, 7rem);
+  line-height: .98;
+  font-weight: 800;
+  letter-spacing: -.042em;
+  text-wrap: initial;
+}
+
+.home-copy h1 span {
+  display: block;
+  color: #c8f135;
+}
+
+.home-copy p {
+  max-width: 35ch;
+  margin-block: clamp(1.25rem, 4vw, 2rem);
+  color: #dce1e9;
+  font-size: clamp(1rem, 1.7vw, 1.24rem);
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  gap: .75rem 1.3rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hero-secondary, .hero-video-control {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  font-weight: 650;
+}
+
+.hero-secondary { text-decoration: underline; text-underline-offset: .25em; }
+.hero-video-control {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding-inline: .8rem;
+  border: 1px solid #dbe6ba85;
+  border-radius: 999px;
+  background: #0c1017cf;
+  font-size: .85rem;
+}
+
+.home-hero :focus-visible { outline-color: #c8f135; }
+
+.home-section {
+  margin-block: clamp(2.75rem, 7vw, 6.25rem);
+  scroll-margin-top: 1rem;
+}
+
+.home-section h2 {
+  font-size: clamp(2rem, 5vw, 4.15rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.home-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 4vw, 3.5rem);
+  margin-top: 2rem;
+}
+
+.home-steps li {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding-top: 1.15rem;
+}
+
+.home-station {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin-bottom: .95rem;
+  border: 1px solid var(--accent-text);
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--accent-text);
+  font-weight: 750;
+}
+
+.home-section h3 {
+  font-size: 1.15rem;
+  font-weight: 750;
+}
+
+.home-section p {
+  margin-top: .55rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.home-track-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: .85rem;
+  margin-top: 1.6rem;
+}
+
+.home-track-grid li {
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--track-color);
+  border-radius: .9rem;
+  background: var(--panel);
+}
+
+.home-track-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.home-track-grid h3 span {
+  width: .6rem;
+  height: .6rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--track-color);
+}
+
+.home-about {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.4rem 3rem;
+  flex-wrap: wrap;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--inset);
+}
+
+.home-about p { max-width: 49ch; }
+.home-about .panel-route { width: min(70%, 22rem); }
+
+.home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.home-footer nav { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.home-footer nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 42rem) {
+  .home-hero { align-items: center; }
+  .hero-overlay { background: linear-gradient(0deg, #0c1017f5, #0c1017ca 58%, #0c101765); }
+  .hero-video-control { bottom: .8rem; right: .8rem; }
+  .home-steps { grid-template-columns: 1fr; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-track-grid li { transition: transform 180ms ease, box-shadow 180ms ease; }
+  .home-track-grid li:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+}
+
+.hero-track-map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  inline-size: min(100%, 23rem);
+  display: grid;
+  justify-items: end;
+  min-height: 15rem;
+  padding: 1.05rem;
+  border: 1px solid #56647a;
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 10% 95%, #35401ef2, #151b26ed 73%);
+  box-shadow: 0 14px 40px #0005;
+}
+
+.hero-track-map .route-artwork {
+  position: absolute;
+  left: -10%;
+  bottom: 0;
+  width: 110%;
+  z-index: -1;
+  color: #a1b472;
+}
+
+.hero-track-map .route-artwork-stations { fill: #151b26; }
+
+.hero-track-list {
+  display: grid;
+  gap: .45rem;
+  align-content: center;
+}
+
+.hero-track-list li {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2rem;
+  padding-inline: .75rem;
+  border: 1px solid #526079;
+  border-radius: 999px;
+  background: #151b26;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.hero-track-list li span {
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+}
+
+@media (min-width: 58rem) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 29%);
+    gap: 1.75rem;
+  }
+
+  .hero-track-map { justify-self: end; }
+}
+
+@media (width < 58rem) {
+  .home-hero { gap: 1.5rem; }
+  .hero-track-map { min-height: 13rem; }
+}

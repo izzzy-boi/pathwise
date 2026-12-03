@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import PathWiseLoading from './PathWiseLoading';
 
 // Wrap protected pages in this route.
 //   <Route element={<RequireAuth />}>                  any logged-in user
@@ -8,7 +9,7 @@ export default function RequireAuth({ adminOnly = false }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <p className="text-slate-500">Loading...</p>;
+  if (loading) return <PathWiseLoading>Checking your session…</PathWiseLoading>;
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;

@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import ThemeToggle from './ThemeToggle';
+import { PathWiseBrand } from './PathWiseBrand';
 
-const routes = [
-  { name: 'Frontend', color: '#FF6F59', y: 24 },
-  { name: 'Backend', color: '#35D0C0', y: 56 },
-  { name: 'Mobile', color: '#9B8CFF', y: 88 },
-  { name: 'QA', color: '#FFB020', y: 120 },
-  { name: 'DevOps', color: '#4DA3FF', y: 152 },
-];
+import { careerTracks } from '../careerTracks';
+
+const routes = careerTracks.map((track, index) => ({ ...track, y: 24 + index * 32 }));
 
 export default function AuthHero({ photo }) {
   const [position, setPosition] = useState(0);
@@ -22,7 +19,7 @@ export default function AuthHero({ photo }) {
   }
 
   return (
-    <section className="relative isolate flex flex-col gap-4 overflow-hidden p-4 sm:gap-6 sm:p-8 lg:min-h-64 lg:p-12">
+    <section className="relative isolate flex flex-col gap-4 overflow-hidden text-[#F2EFE8] p-4 sm:gap-6 sm:p-8 lg:min-h-64 lg:p-12">
       <img
         src={photo}
         alt=""
@@ -30,19 +27,10 @@ export default function AuthHero({ photo }) {
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#0C1017] via-[#0C1017]/75 to-[#0C1017]/20" />
 
-      <Link
-        to="/"
-        className="flex min-h-12 w-fit items-center gap-3 text-2xl font-bold"
-      >
-        <svg aria-hidden="true" width="42" height="24" viewBox="0 0 42 24">
-          <path d="M4 19 14 5 24 17 38 4" fill="none" stroke="#C8F135" strokeWidth="3" />
-          <circle cx="4" cy="19" r="3.5" fill="#C8F135" />
-          <circle cx="14" cy="5" r="3.5" fill="#C8F135" />
-          <circle cx="38" cy="4" r="3.5" fill="#C8F135" />
-        </svg>
-        PathWise
-      </Link>
-
+      <div className="auth-hero-header">
+        <PathWiseBrand />
+        <ThemeToggle />
+      </div>
       <div className="auth-map-stage">
         <svg
           key={position}

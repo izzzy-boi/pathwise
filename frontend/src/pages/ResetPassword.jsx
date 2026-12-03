@@ -36,7 +36,7 @@ export default function ResetPassword() {
   }
 
   return (
-    <section className="mx-auto max-w-md">
+    <section className="pathwise-glass mx-auto max-w-lg p-5 sm:p-9">
       <h1 className="text-3xl font-bold">Choose a new password</h1>
 
       {token ? (
@@ -50,7 +50,7 @@ export default function ResetPassword() {
               minLength={8}
               maxLength={72}
               required
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
+              className="min-h-12 w-full rounded-lg border border-(--control-line) bg-(--canvas) px-3 text-base"
             />
           </label>
           <label className="block">
@@ -62,13 +62,13 @@ export default function ResetPassword() {
               minLength={8}
               maxLength={72}
               required
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
+              className="min-h-12 w-full rounded-lg border border-(--control-line) bg-(--canvas) px-3 text-base"
             />
           </label>
 
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-sm text-(--danger)">{error}</p>}
           {message && (
-            <p role="status" className="text-sm text-green-700">
+            <p role="status" className="text-sm text-(--success)">
               {message}{' '}
               <Link to="/login" className="font-semibold underline">Log in</Link>
             </p>
@@ -77,13 +77,13 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={submitting || Boolean(message)}
-            className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-60"
+            className="min-h-12 rounded-lg bg-(--accent) px-4 font-semibold text-(--action-ink) disabled:opacity-60"
           >
             {submitting ? 'Updating…' : 'Update password'}
           </button>
         </form>
       ) : (
-        <p role="alert" className="mt-4 text-red-600">
+        <p role="alert" className="mt-4 text-(--danger)">
           This reset link is invalid or has expired.{' '}
           <Link to="/forgot-password" className="font-semibold underline">
             Request another link

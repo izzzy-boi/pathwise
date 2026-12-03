@@ -21,10 +21,11 @@ cd backend
 npm install
 copy .env.example .env        (Mac/Linux: cp .env.example .env)
 ```
-Open `.env` and set `DATABASE_URL` and `JWT_SECRET`. Then:
+Open `.env` and set `DATABASE_URL` and `JWT_SECRET`. For AI matching, set `LLM_API_KEY` to a Gemini API key and keep `LLM_MODEL=gemini-4-carbon`. Then:
 ```
 npx prisma migrate dev
 npx prisma generate
+npm run seed
 npm run dev
 ```
 Check it: open http://localhost:4000/health and you should see `{"status":"ok"}`.

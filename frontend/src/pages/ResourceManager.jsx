@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import PathWiseLoading from '../components/PathWiseLoading';
+import ThemeToggle from '../components/ThemeToggle';
+import { PathWiseBrand, RouteArtwork } from '../components/PathWiseBrand';
 
-const trackStyles = [
-  { id: 'frontend', name: 'Frontend', color: '#FF6F59' },
-  { id: 'backend', name: 'Backend', color: '#35D0C0' },
-  { id: 'mobile', name: 'Mobile', color: '#9B8CFF' },
-  { id: 'qa', name: 'QA', color: '#FFB020' },
-  { id: 'devops', name: 'DevOps', color: '#4DA3FF' },
-];
+import { getTrackStyle } from '../careerTracks';
 
 const trackIcons = {
   frontend: 'M3 5h18v14H3z M3 9h18 M9 12l-2 2 2 2 M15 12l2 2-2 2',
@@ -33,16 +30,16 @@ const resourceTypes = {
 };
 
 const focusClass =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8F135]';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent-text)';
 
 const secondaryButton =
-  `inline-flex min-h-12 items-center justify-center rounded-xl border border-[#6B7A94] px-4 text-sm font-semibold hover:bg-[#263043] disabled:opacity-40 ${focusClass}`;
+  `inline-flex min-h-12 items-center justify-center rounded-xl border border-(--control-line) px-4 text-sm font-semibold hover:bg-(--inset) disabled:opacity-40 ${focusClass}`;
 
 const primaryButton =
-  `inline-flex min-h-12 items-center justify-center rounded-xl bg-[#C8F135] px-5 text-sm font-bold text-[#0C1017] hover:bg-[#D5FA5A] ${focusClass}`;
+  `inline-flex min-h-12 items-center justify-center rounded-xl bg-(--accent) px-5 text-sm font-bold text-(--action-ink) hover:bg-(--accent-hover) ${focusClass}`;
 
 const inputClass =
-  `mt-2 min-h-14 w-full rounded-xl border-2 border-[#6B7A94] bg-[#0C1017] px-4 text-base text-[#F2EFE8] ${focusClass}`;
+  `mt-2 min-h-14 w-full rounded-xl border-2 border-(--control-line) bg-(--canvas) px-4 text-base text-(--ink) ${focusClass}`;
 
 function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
   const [error, setError] = useState('');
@@ -56,6 +53,8 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
     const url = String(fields.get('url')).trim();
     const trackId = isEditing ? resource.trackId : fields.get('trackId');
     const type = fields.get('type');
+    const level = fields.get('level');
+    const estMinutes = fields.get('estMinutes');
 
     if (title.length < 3 || title.length > 200) {
       setError('Title must be 3 to 200 characters.');
@@ -74,13 +73,21 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
       return;
     }
 
-    onSave({ ...resource, title, url, trackId: Number(trackId), type });
+    onSave({
+      ...resource,
+      title,
+      url,
+      trackId: Number(trackId),
+      type,
+      level,
+      estMinutes: estMinutes ? Number(estMinutes) : null,
+    });
   }
 
   return (
     <section
       aria-labelledby="resource-form-heading"
-      className="max-w-xl rounded-2xl border border-[#263043] bg-[#151B26] p-5 sm:p-8"
+      className="max-w-xl rounded-2xl border border-(--line) bg-(--panel) p-5 sm:p-8"
     >
       <button type="button" onClick={onCancel} className={secondaryButton}>
         ← Back to resources
@@ -157,8 +164,39 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
           />
         </div>
 
+        <div>
+          <label htmlFor="resource-level" className="block text-sm font-semibold">
+            Level
+          </label>
+          <select
+            id="resource-level"
+            name="level"
+            defaultValue={resource.level || 'BEGINNER'}
+            className={inputClass}
+          >
+            <option value="BEGINNER">Beginner</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+            <option value="ADVANCED">Advanced</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="resource-minutes" className="block text-sm font-semibold">
+            Estimated minutes
+          </label>
+          <input
+            id="resource-minutes"
+            name="estMinutes"
+            type="number"
+            min="1"
+            max="1000"
+            defaultValue={resource.estMinutes ?? ''}
+            className={inputClass}
+          />
+        </div>
+
         {error && (
-          <p role="alert" className="text-sm text-[#FF6F59]">
+          <p role="alert" className="text-sm text-(--danger)">
             {error}
           </p>
         )}
@@ -191,7 +229,7 @@ export default function ResourceManager() {
       .then(([trackData, resourceData]) => {
         if (!active) return;
         const loadedTracks = trackData.tracks.map((track) => {
-          const style = trackStyles.find((item) => item.name.toLowerCase() === track.name.toLowerCase());
+          const style = getTrackStyle(track.name);
           return { ...track, color: style?.color ?? '#C8F135', icon: style?.id };
         });
         setTracks(loadedTracks);
@@ -240,9 +278,9 @@ export default function ResourceManager() {
     }
   }
 
-  function saveResource({ id, trackId, title, url, type }) {
+  function saveResource({ id, trackId, title, url, type, level, estMinutes }) {
     return mutate(async () => {
-      const fields = { title, url, type };
+      const fields = { title, url, type, level, estMinutes };
       const { resource } = id
         ? await api.put(`/admin/resources/${id}`, fields)
         : await api.post('/admin/resources', { ...fields, trackId });
@@ -285,40 +323,25 @@ export default function ResourceManager() {
     });
   }
   return (
-    <main className="min-h-dvh bg-[#0C1017] text-[#F2EFE8] [color-scheme:dark]">
-      <header className="border-b border-[#263043]">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-5 py-3 sm:px-10">
-          <Link
-            to="/"
-            className={`flex min-h-12 items-center gap-3 rounded-md text-xl font-bold ${focusClass}`}
-          >
-            <svg aria-hidden="true" width="42" height="24" viewBox="0 0 42 24">
-              <path
-                d="M4 19 14 5 24 17 38 4"
-                fill="none"
-                stroke="#C8F135"
-                strokeWidth="3"
-              />
-              <circle cx="4" cy="19" r="3.5" fill="#C8F135" />
-              <circle cx="14" cy="5" r="3.5" fill="#C8F135" />
-              <circle cx="38" cy="4" r="3.5" fill="#C8F135" />
-            </svg>
-            PathWise
-          </Link>
-          <span className="border-l border-[#263043] pl-4 text-sm text-[#A9B2C3]">
-            <span className="rounded-md bg-[#C8F135] px-2 py-1 font-bold text-[#0C1017]">Admin</span>
+    <main className="min-h-dvh bg-(--canvas) text-(--ink)">
+      <header className="border-b border-(--line)">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-5 py-3 sm:px-10">
+          <PathWiseBrand />
+          <span className="border-l border-(--line) pl-4 text-sm text-(--muted)">
+            <span className="rounded-md bg-(--accent) px-2 py-1 font-bold text-(--action-ink)">Admin</span>
           </span>
           <span className="text-sm font-medium">Resource Manager</span>
+          <div className="ml-auto"><ThemeToggle /></div>
         </div>
       </header>
 
       <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside className="hidden border-r border-[#263043] px-5 py-8 lg:block">
+        <aside className="hidden border-r border-(--line) px-5 py-8 lg:block">
           <h2 className="mb-5 text-xl font-bold">Career tracks</h2>
-          <div role="group" aria-label="Career tracks" className="relative grid gap-2 before:absolute before:inset-y-6 before:left-[7px] before:w-px before:bg-[#6B7A94]">
+          <div role="group" aria-label="Career tracks" className="relative grid gap-2 before:absolute before:inset-y-6 before:left-[7px] before:w-px before:bg-(--control-line)">
             {tracks.map((track) => (
               <div key={track.id} className="relative flex items-center gap-3">
-                <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-[#0C1017]" style={{ backgroundColor: track.color }} />
+                <span aria-hidden="true" className="size-4 shrink-0 rounded-full border-2 border-(--canvas)" style={{ backgroundColor: track.color }} />
                 <button
                   type="button"
                   aria-pressed={track.id === selectedTrackId}
@@ -327,7 +350,7 @@ export default function ResourceManager() {
                     setSelectedTrackId(track.id);
                     setNotice('');
                   }}
-                  className={`flex min-h-12 flex-1 items-center gap-2 rounded-lg border px-2 text-sm font-semibold ${focusClass} ${track.id === selectedTrackId ? 'border-[#858E4E] bg-[#282D20] text-[#E1E9A7]' : 'border-transparent hover:bg-[#151B26]'}`}
+                  className={`flex min-h-12 flex-1 items-center gap-2 rounded-lg border px-2 text-sm font-semibold ${focusClass} ${track.id === selectedTrackId ? 'border-(--accent-text) bg-(--selected) text-(--selected-ink)' : 'border-transparent hover:bg-(--panel)'}`}
                 >
                   <TrackIcon track={track} />
                   {track.name}
@@ -338,10 +361,11 @@ export default function ResourceManager() {
           </div>
         </aside>
 
-        <div className="min-w-0 px-4 py-7 sm:px-8 lg:py-10">
-        {error && <p role="alert" className="mb-4 text-[#FF8B78]">{error}</p>}
+        <div className="auth-panel min-w-0 px-4 py-7 sm:px-8 lg:py-10">
+        <RouteArtwork className="panel-route" />
+        {error && <p role="alert" className="mb-4 text-(--danger)">{error}</p>}
         {loading ? (
-          <p role="status">Loading resources…</p>
+          <PathWiseLoading>Loading resources…</PathWiseLoading>
         ) : loadError ? (
           <div className="space-y-4">
             <p role="alert">{loadError.status === 401 ? 'Log in with an admin account to manage resources.' : loadError.status === 403 ? 'This account does not have admin access.' : loadError.message}</p>
@@ -369,12 +393,12 @@ export default function ResourceManager() {
           <>
             <div className="gap-x-4 lg:flex lg:items-center lg:justify-between">
               <div>
-                <p className="hidden font-mono text-xs uppercase tracking-widest text-[#A9B2C3] lg:block">Resource Manager / {selectedTrack.name}</p>
+                <p className="hidden font-mono text-xs uppercase tracking-widest text-(--muted) lg:block">Resource Manager / {selectedTrack.name}</p>
                 <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{selectedTrack.name} roadmap</h1>
-                <p className="mt-2 text-sm text-[#A9B2C3]">{trackResources.length - hiddenCount} visible · {hiddenCount} hidden</p>
+                <p className="mt-2 text-sm text-(--muted)">{trackResources.length - hiddenCount} visible · {hiddenCount} hidden</p>
               </div>
               <div className="mt-4 lg:hidden">
-                <label htmlFor="admin-track" className="text-sm text-[#A9B2C3]">Track</label>
+                <label htmlFor="admin-track" className="text-sm text-(--muted)">Track</label>
                 <div className="relative mt-1">
                   <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center"><TrackIcon track={selectedTrack} /></div>
                   <select
@@ -385,7 +409,7 @@ export default function ResourceManager() {
                       setSelectedTrackId(Number(event.target.value));
                       setNotice('');
                     }}
-                    className={`min-h-12 w-full rounded-lg border border-[#6B7A94] bg-[#151B26] pl-11 pr-3 ${focusClass}`}
+                    className={`min-h-12 w-full rounded-lg border border-(--control-line) bg-(--panel) pl-11 pr-3 ${focusClass}`}
                   >
                     {tracks.map((track) => <option key={track.id} value={track.id}>{track.name} ({resources.filter((item) => item.trackId === track.id).length})</option>)}
                   </select>
@@ -411,20 +435,20 @@ export default function ResourceManager() {
 
             <section aria-labelledby="selected-track" className="mt-7">
               <h2 id="selected-track" className="text-xl font-bold">{isReordering ? 'Reorder resources' : 'Route editor'}</h2>
-              <p className="mt-1 text-sm text-[#A9B2C3]">
+              <p className="mt-1 text-sm text-(--muted)">
                 {isReordering ? 'Use the arrows to move resources, then save the order.' : `Manage the resources and order for the ${selectedTrack.name} track.`}
               </p>
-              <p role="status" className={notice ? 'mt-4 text-sm text-[#C8F135]' : 'sr-only'}>
+              <p role="status" className={notice ? 'mt-4 text-sm text-(--accent-text)' : 'sr-only'}>
                 {notice}
               </p>
 
               {visibleRows.length === 0 ? (
-                <p className="mt-4 rounded-xl border border-[#263043] bg-[#151B26] p-5 text-[#A9B2C3]">
+                <p className="mt-4 rounded-xl border border-(--line) bg-(--panel) p-5 text-(--muted)">
                   No resources in this track yet.
                 </p>
               ) : (
-                <div className="mt-4 overflow-hidden rounded-xl border border-[#364154] bg-[#111722]">
-                  <div aria-hidden="true" className="hidden grid-cols-[2rem_minmax(0,1fr)_6rem_6rem_8rem] gap-4 border-b border-[#364154] bg-[#151B26] px-5 py-3 font-mono text-xs uppercase tracking-wide text-[#A9B2C3] lg:grid">
+                <div className="mt-4 overflow-hidden rounded-xl border border-(--line) bg-(--inset)">
+                  <div aria-hidden="true" className="hidden grid-cols-[2rem_minmax(0,1fr)_6rem_6rem_8rem] gap-4 border-b border-(--line) bg-(--panel) px-5 py-3 font-mono text-xs uppercase tracking-wide text-(--muted) lg:grid">
                     <span>#</span>
                     <span>Resource</span>
                     <span>Type</span>
@@ -445,26 +469,38 @@ export default function ResourceManager() {
                       )}
                       <span
                         aria-hidden="true"
-                        className={`relative mt-5 grid size-8 place-items-center rounded-full font-mono text-xs font-bold ${!resource.isActive ? "border-2 border-dashed border-(--track-color) bg-[#111722] text-(--track-color)" : "bg-(--track-color) text-[#0C1017]"}`}
+                        className={`relative mt-5 grid size-8 place-items-center rounded-full font-mono text-xs font-bold ${!resource.isActive ? "border-2 border-dashed border-(--track-color) bg-(--inset) text-(--muted)" : "bg-(--track-color) text-(--action-ink)"}`}
                       >
                         {String(index + 1).padStart(2, '0')}
                       </span>
 
-                      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-[#263043] py-4 group-last:border-b-0 lg:grid-cols-[minmax(0,1fr)_6rem_6rem_8rem] lg:gap-4">
+                      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-(--line) py-4 group-last:border-b-0 lg:grid-cols-[minmax(0,1fr)_6rem_6rem_8rem] lg:gap-4">
                         <div className="min-w-0">
-                          <h3 className={`break-words font-semibold ${!resource.isActive ? 'text-[#A9B2C3]' : ''}`}>
+                          <h3 className={`break-words font-semibold ${!resource.isActive ? 'text-(--muted)' : ''}`}>
                             {resource.title}
                           </h3>
-                          <p className="mt-1 break-words text-sm text-[#A9B2C3]">
-                            {new URL(resource.url).hostname}
-                          </p>
+                          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-(--muted)">
+                            <a
+                              href={resource.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="break-words underline hover:text-(--accent-text)"
+                            >
+                              {new URL(resource.url).hostname}
+                            </a>
+                            <span>{resource.level?.toLowerCase()}</span>
+                            {resource.estMinutes && <span>{resource.estMinutes} min</span>}
+                            {resource._count?.linkReports > 0 && (
+                              <span>{resource._count.linkReports} broken-link report(s)</span>
+                            )}
+                          </div>
                         </div>
 
-                        <span className="col-start-1 row-start-2 w-fit rounded-md border border-[#364154] px-2 py-1 text-xs text-[#A9B2C3] lg:col-start-2 lg:row-start-1">
+                        <span className="col-start-1 row-start-2 w-fit rounded-md border border-(--line) px-2 py-1 text-xs text-(--muted) lg:col-start-2 lg:row-start-1">
                           {resourceTypes[resource.type]}
                         </span>
                         <span className="col-start-2 row-start-2 text-xs lg:col-start-3 lg:row-start-1 lg:text-sm">
-                          {!resource.isActive ? 'Hidden' : <><span aria-hidden="true" className="mr-1 text-[#C8F135]">✓</span>Visible</>}
+                          {!resource.isActive ? 'Hidden' : <><span aria-hidden="true" className="mr-1 text-(--accent-text)">✓</span>Visible</>}
                         </span>
                         {isReordering ? (
                           <div className="col-start-2 row-start-1 flex justify-end gap-2 lg:col-start-4">
@@ -516,7 +552,7 @@ export default function ResourceManager() {
               )}
 
               {isReordering && (
-                <div className="sticky bottom-0 mt-6 flex justify-end gap-3 border-t border-[#263043] bg-[#0C1017] py-4">
+                <div className="sticky bottom-0 mt-6 flex justify-end gap-3 border-t border-(--line) bg-(--canvas) py-4">
                   <button
                     type="button"
                     disabled={busy} onClick={() => { setDraftOrder(null); setError(''); }}
