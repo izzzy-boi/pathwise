@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Flip } from 'gsap/Flip';
 import { api } from '../lib/api';
+import useMyTracks from '../hooks/useMyTracks';
+import TrackSwitcher from '../components/track/TrackSwitcher';
 import { getTrackStyle } from '../careerTracks';
 import { useMotionPreference } from '../hooks/useMotionPreference';
 import { RouteArtwork } from '../components/PathWiseBrand';
@@ -59,8 +61,8 @@ function TrackCard({ track, reason, current, progress, choosing, choose }) {
       <div className="track-tile-actions">
         {current ? <Link className="pw-button pw-button--primary" to={`/tracks/${track.id}`}>Continue <span aria-hidden="true">→</span></Link> : (
           <>
-            <button type="button" className="pw-button pw-button--primary" disabled={choosing !== null} onClick={() => choose(track.id)}>
-              {choosing === track.id ? 'Selecting…' : 'Start this track'}
+            <button type="button" className="pw-button pw-button--primary" disabled={choosing !== null} onClick={(event) => choose({ track, trigger: event.currentTarget })}>
+              Start this track
             </button>
             <Link className="pw-button" to={`/tracks/${track.id}`}>Preview</Link>
           </>
@@ -71,14 +73,14 @@ function TrackCard({ track, reason, current, progress, choosing, choose }) {
 }
 
 export default function RecommendedTracks() {
-  const navigate = useNavigate();
+  const myTracks = useMyTracks();
   const reduced = useMotionPreference();
   const catalog = useRef(null);
   const flipState = useRef(null);
   const [result, setResult] = useState(null);
-  const [progress, setProgress] = useState({});
+  const progress = Object.fromEntries(myTracks.tracks.map((row) => [row.track.id, row.progress]));
   const [error, setError] = useState('');
-  const [choosing, setChoosing] = useState(null);
+  const [requested, setRequested] = useState(null);
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
@@ -90,11 +92,7 @@ export default function RecommendedTracks() {
         const [recommendation, list] = await Promise.all([api.get('/tracks/recommended'), api.get('/tracks')]);
         if (!active) return;
         setResult({ ...recommendation, tracks: list.tracks });
-        const all = await Promise.allSettled(list.tracks.map(async (track) => {
-          const data = await api.get(`/tracks/${track.id}/progress`);
-          return [track.id, data.progress];
-        }));
-        if (active) setProgress(Object.fromEntries(all.flatMap((item) => item.status === 'fulfilled' ? [item.value] : [])));
+
       } catch (failure) {
         if (active) setError(failure.message);
       }
@@ -113,23 +111,12 @@ export default function RecommendedTracks() {
     if (!reduced && catalog.current) flipState.current = Flip.getState(catalog.current.querySelectorAll('[data-track-tile]'));
   }
 
-  async function choose(trackId) {
-    setChoosing(trackId);
-    setError('');
-    try {
-      await api.post(`/tracks/${trackId}/select`, {});
-      navigate(`/tracks/${trackId}`);
-    } catch (failure) {
-      setError(failure.message);
-      setChoosing(null);
-    }
-  }
-
   if (!result) return error ? (
     <EmptyState title="Couldn’t load tracks" action={<button className="pw-button" type="button" onClick={() => { setError(''); setRetry((n) => n + 1); }}>Try again</button>}>{error}</EmptyState>
   ) : <PathWiseLoading>Loading your tracks…</PathWiseLoading>;
 
-  const { current, recommendations, tracks } = result;
+  const { recommendations, tracks } = result;
+  const current = myTracks.loading || myTracks.error ? result.current : myTracks.current;
   const filtered = tracks.filter((track) => {
     const match = `${track.name} ${track.description}`.toLowerCase().includes(query.trim().toLowerCase());
     const status = progress[track.id];
@@ -138,7 +125,7 @@ export default function RecommendedTracks() {
   });
   const activeTrack = tracks.find((track) => track.id === current);
   const card = (track, reason) => <TrackCard key={track.id} track={track} reason={reason} current={current === track.id}
-    choosing={choosing} choose={choose} progress={progress[track.id]} />;
+    choosing={requested?.track.id ?? null} choose={setRequested} progress={progress[track.id]} />;
 
   return (
     <div className="track-hub">
@@ -148,7 +135,13 @@ export default function RecommendedTracks() {
         <Link to="/onboarding?redo=1" className="pw-button">Retake questions</Link>
       </header>
       {error && <p className="track-hub-error" role="alert">{error}</p>}
-      {activeTrack && <section className="track-hub-current"><div><p>Current track</p><h2>{activeTrack.name}</h2></div><Link className="pw-button pw-button--primary" to={`/tracks/${current}`}>Open roadmap →</Link></section>}
+      <section className="track-hub-current">
+        {activeTrack ? <div><p>Current track</p><h2>{activeTrack.name}</h2></div> : <h2>Choose a track to begin</h2>}
+        <div className="track-tile-actions">
+          {activeTrack && <Link className="pw-button pw-button--primary" to={`/tracks/${current}`}>Open roadmap →</Link>}
+          <TrackSwitcher model={myTracks} requested={requested} onRequestHandled={() => setRequested(null)} />
+        </div>
+      </section>
       <TrackMap tracks={tracks} current={current} progress={progress} />
       <section className="track-hub-section" aria-labelledby="recommended-title">
         <h2 id="recommended-title">Recommended for you</h2>

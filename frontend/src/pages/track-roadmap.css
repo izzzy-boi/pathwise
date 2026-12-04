@@ -12,6 +12,9 @@
 .roadmap-hero h1 { margin-top: .6rem; max-width: 17ch; font-size: var(--text-title); line-height: .96; letter-spacing: -.055em; font-weight: 750; overflow-wrap: anywhere; }
 .roadmap-hero p:not(.pw-badge) { margin-top: .85rem; color: var(--muted); max-width: 49ch; }
 .roadmap-hero .pw-ring { flex: none; width: clamp(3.7rem, 11vw, 5.5rem); background: var(--panel); border-radius: 50%; }
+.roadmap-hero-actions { display: grid; gap: .6rem; justify-items: end; flex: none; }
+.roadmap-continue { max-width: min(100%, 21rem); text-align: start; }
+.roadmap-continue > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roadmap-toolbar { position: sticky; z-index: 5; top: var(--site-header-offset, 0px); display: flex; align-items: center; gap: .85rem 1.3rem; margin-block: 1rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 1rem; background: color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter: blur(16px); }
 .roadmap-progress { flex: 1; min-width: 9rem; }
 .roadmap-progress > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .35rem; }
@@ -38,7 +41,7 @@
 .learning-connector { position: absolute; inset: auto 0 -4.55rem; width: 100%; height: 9rem; overflow: visible; pointer-events: none; z-index: -1; }
 .learning-step[data-next-unit='true'] .learning-connector { bottom: -8.1rem; height: 12.55rem; }
 .learning-connector path { fill: none; stroke: var(--roadmap-edge); stroke-width: 4; stroke-linecap: round; }
-.learning-connector .is-done { stroke: var(--accent-text); stroke-dasharray: 1; }
+.learning-connector .is-done { stroke: var(--accent-text); }
 .learning-node { position: absolute; top: 50%; left: var(--node-position); translate: -50% -50%; display: grid; place-items: center; width: 3.65rem; aspect-ratio: 1; border: 2px solid var(--roadmap-edge); border-radius: 45%; background: var(--panel); box-shadow: 0 5px 0 var(--roadmap-edge); color: var(--ink); transition: transform var(--motion-fast) var(--motion-ease); }
 .learning-node:hover { transform: translateY(-3px); }
 .learning-node:active { transform: translateY(2px); }
@@ -72,8 +75,10 @@
 .pw-finish h2 { font-size: var(--text-section); font-weight: 800; }
 @media (max-width: 55rem) { .roadmap-grid { grid-template-columns: 1fr; } }
 @media (max-width: 47.99rem) {
+  .roadmap-hero { flex-direction: column; align-items: start; }
+  .roadmap-hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; width: 100%; }
   .roadmap-toolbar { flex-wrap: wrap; backdrop-filter: none; background: var(--panel); }
-  .roadmap-continue { position: fixed; bottom: calc(var(--mobile-nav-height, 3.65rem) + .75rem); right: 1rem; box-shadow: var(--shadow); }
+  .roadmap-continue { position: fixed; bottom: calc(var(--mobile-nav-height, 3.65rem) + .75rem); right: 1rem; max-width: calc(100vw - 2rem); box-shadow: var(--shadow); }
 }
 @media (max-width: 26rem) {
   .learning-path { padding-inline: .45rem; }

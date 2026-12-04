@@ -4,7 +4,7 @@ import { useGSAP } from '@gsap/react';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import LearningIcon from './LearningIcon';
 import { PathWiseMark } from './PathWiseBrand';
-import { stepLabels, levelLabels } from '../lib/roadmap';
+import { formatStudyTime, levelLabels, stepLabels } from '../lib/roadmap';
 
 gsap.registerPlugin(useGSAP, MotionPathPlugin);
 
@@ -28,7 +28,7 @@ export default function LearningPath({ steps, open, reduced, reward }) {
     const mascot = path.current.querySelector('.learning-mascot');
     if (!mascot) return;
     const draw = path.current.querySelector('[data-step="' + reward.id + '"] .learning-segment.is-done');
-    if (draw) gsap.fromTo(draw, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .65 });
+    if (draw) gsap.fromTo(draw, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .65, clearProps: 'strokeDasharray,strokeDashoffset' });
     if (draw && draw.parentElement.parentElement.nextElementSibling?.contains(mascot)) {
       const start = draw.getPointAtLength(0).matrixTransform(draw.getScreenCTM());
       const middle = draw.getPointAtLength(draw.getTotalLength() / 2).matrixTransform(draw.getScreenCTM());
@@ -59,6 +59,8 @@ export default function LearningPath({ steps, open, reduced, reward }) {
               <div className="learning-node-copy">
                 <span>{String(index + 1).padStart(2, '0')} · {stepLabels[step.type]}</span>
                 <strong>{step.title}</strong>
+                <span>{step.weight} XP{step.completed && ' · View proof'}</span>
+                {step.estMinutes > 0 && <span>{formatStudyTime(step.estMinutes)}</span>}
               </div>
               <button type="button" className="learning-node" id={`roadmap-step-${step.id}`} aria-haspopup="dialog"
                 aria-label={`Step ${index + 1}, ${step.title}${step.completed ? ', completed' : step.isNext ? ', next step' : ''}`}
@@ -66,7 +68,7 @@ export default function LearningPath({ steps, open, reduced, reward }) {
                 <LearningIcon type={step.completed ? 'CHECK' : step.type} size={step.type === 'PROJECT' ? 33 : 25} />
               </button>
               {step.isNext && (
-                <div className="learning-mascot" aria-hidden="true"><PathWiseMark /><span>Start</span></div>
+                <div className="learning-mascot" aria-hidden="true"><PathWiseMark /><span>{index === 0 ? 'Start' : 'Next'}</span></div>
               )}
             </div>
             {index < steps.length - 1 && (

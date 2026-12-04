@@ -1,34 +1,30 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { RouteArtwork } from '../components/PathWiseBrand';
 import PathWiseLoading from '../components/PathWiseLoading';
 import StepSubmissionDialog from '../components/StepSubmissionDialog';
 import LearningPath from '../components/LearningPath';
 import LearningIcon from '../components/LearningIcon';
 import ProgressMeter from '../components/ProgressMeter';
+import TrackProgressHeader from '../components/track/TrackProgressHeader';
+import TrackSwitcher from '../components/track/TrackSwitcher';
+import useMyTracks from '../hooks/useMyTracks';
+import useTrackSteps from '../hooks/useTrackSteps';
 import Celebration from '../components/Celebration';
 import { EmptyState, Toast } from '../components/Feedback';
 import { getTrackStyle } from '../careerTracks';
 import { useMotionPreference } from '../hooks/useMotionPreference';
-import { applyCompletion, completeStep, loadRoadmap, studyActivity, widerRoadmaps } from '../lib/roadmap';
+import { studyActivity, widerRoadmaps } from '../lib/roadmap';
 import './track-roadmap.css';
 
 function Roadmap({ id }) {
   const reduced = useMotionPreference();
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState(null);
-  const [attempt, setAttempt] = useState(0);
+  const { result, error, retry, submit } = useTrackSteps(id);
+  const myTracks = useMyTracks();
+  const location = useLocation();
   const [selection, setSelection] = useState(null);
   const [reward, setReward] = useState(null);
   const [notice, setNotice] = useState('');
-
-  useEffect(() => {
-    let active = true;
-    loadRoadmap(id).then((data) => {
-      if (active) setResult(data);
-    }).catch((failure) => { if (active) setError(failure); });
-    return () => { active = false; };
-  }, [id, attempt]);
 
   useEffect(() => {
     if (!reward || reward.finished) return;
@@ -38,16 +34,7 @@ function Roadmap({ id }) {
 
   async function save(proof) {
     const { step } = selection;
-    let data;
-    try {
-      data = await completeStep(id, step.id, proof);
-    } catch (failure) {
-      if (failure.status === 409) {
-        try { setResult(await loadRoadmap(id)); } catch { /* Preserve the earlier roadmap if refresh fails. */ }
-      }
-      throw failure;
-    }
-    setResult((current) => applyCompletion(current, data));
+    const data = await submit(step.id, proof);
     const xp = step.weight || 0;
     setReward({ id: step.id, xp, finished: data.trackCompleted });
     setNotice(`Step complete. +${xp} XP`);
@@ -58,15 +45,17 @@ function Roadmap({ id }) {
   }
 
   if (error) return (
-    <EmptyState title={error.status === 404 ? 'Roadmap unavailable' : 'Couldn’t load this roadmap'}
-      action={<button type="button" className="pw-button" onClick={() => {
-        setError(null);
-        setAttempt((value) => value + 1);
-      }}>Try again</button>}>
+    <EmptyState title={error.status === 404 ? 'Track not found' : 'Couldn’t load this roadmap'}
+      action={<button type="button" className="pw-button" onClick={retry}>Try again</button>}>
       <Link className="roadmap-back" to="/tracks">← All tracks</Link>
     </EmptyState>
   );
-  if (!result) return <PathWiseLoading>Loading your roadmap…</PathWiseLoading>;
+  if (!result) return (
+    <div className="roadmap-page">
+      <TrackProgressHeader loading />
+      <PathWiseLoading>Loading your roadmap…</PathWiseLoading>
+    </div>
+  );
 
   const { track, steps, progress } = result;
   const style = getTrackStyle(track.name);
@@ -75,7 +64,7 @@ function Roadmap({ id }) {
   const streak = studyActivity(steps);
 
   function continueToStep() {
-    const node = document.getElementById(`roadmap-step-${next.id}`);
+    const node = document.getElementById(`roadmap-step-${(next ?? steps[0])?.id}`);
     node?.focus({ preventScroll: true });
     node?.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' });
   }
@@ -90,20 +79,14 @@ function Roadmap({ id }) {
           <h1>{track.name}</h1>
           <p>{track.description}</p>
         </div>
-        <ProgressMeter value={progress.percent} label="Weighted track progress" ring />
+        <div className="roadmap-hero-actions">
+          <ProgressMeter value={progress.percent} label="Weighted track progress" ring />
+          <TrackSwitcher model={myTracks} />
+        </div>
       </header>
 
-      <div className="roadmap-toolbar">
-        <div className="roadmap-progress">
-          <div><strong>{progress.percent}% complete</strong><span>{progress.completedCount} of {progress.totalCount} steps</span></div>
-          <ProgressMeter value={progress.percent} label="Track progress" />
-        </div>
-        <div className="roadmap-rewards">
-          <span><LearningIcon type="STAR" size={17} /> {progress.completedWeight} XP</span>
-          <span><LearningIcon type="FLAME" size={17} /> {streak} {streak === 1 ? 'day' : 'days'}</span>
-        </div>
-        {next && <button type="button" className="pw-button pw-button--primary roadmap-continue" onClick={continueToStep}>Continue <span aria-hidden="true">↓</span></button>}
-      </div>
+      <TrackProgressHeader track={track} progress={progress} nextStep={next}
+        onContinue={continueToStep} streak={streak} />
 
       <div className="roadmap-grid">
         <section aria-label="Learning path" className="roadmap-board">
@@ -127,8 +110,10 @@ function Roadmap({ id }) {
           </details>
         </aside>
       </div>
-      <Toast>{notice}</Toast>
-      {selection && <StepSubmissionDialog key={selection.step.id} {...selection} onSave={save} onClose={closeStep} />}
+      <Toast>{notice || location.state?.trackNotice}</Toast>
+      {selection && <StepSubmissionDialog key={selection.step.id} {...selection}
+        step={steps.find((step) => step.id === selection.step.id) ?? selection.step}
+        onSave={save} onClose={closeStep} />}
       {!selection && <Celebration reward={reward} trackName={track.name} onClose={() => setReward(null)} />}
     </div>
   );

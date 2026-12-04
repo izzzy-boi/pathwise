@@ -121,6 +121,13 @@ body:has(.proof-dialog[open]) { overflow: hidden; }
   gap: .65rem;
   margin-top: 1.15rem;
 }
+.proof-mode { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .85rem; }
+.proof-mode legend { font-weight: 750; margin-bottom: .4rem; }
+.proof-mode label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem .65rem; border: 1px solid var(--control-line); border-radius: var(--radius-control); }
+.proof-mode label:has(:checked) { color: var(--selected-ink); background: var(--selected); border-color: var(--accent-text); }
+.proof-form .proof-mode input { width: 1rem; height: 1rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent-text); }
+.proof-spinner { width: 1rem; height: 1rem; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: proof-spin .7s linear infinite; }
+@keyframes proof-spin { to { transform: rotate(360deg); } }
 
 .proof-actions button:disabled, .proof-close:disabled {
   cursor: wait;

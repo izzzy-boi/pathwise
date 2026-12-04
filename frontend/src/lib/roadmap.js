@@ -1,13 +1,14 @@
 import { api } from './api';
+export { httpLink } from './links.js';
 
 export const stepLabels = { VIDEO: 'Video', ARTICLE: 'Article', TASK: 'Task', PROJECT: 'Project' };
 export const levelLabels = { BEGINNER: 'Beginner', INTERMEDIATE: 'Intermediate', ADVANCED: 'Advanced' };
 
-export function httpLink(value) {
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
-  } catch { return null; }
+export function formatStudyTime(minutes) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const remaining = minutes % 60;
+  return remaining ? `${hours}h ${remaining}m` : `${hours}h`;
 }
 
 export function loadRoadmap(id) {

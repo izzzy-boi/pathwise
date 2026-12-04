@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from './AuthContext';
+import { validateProof } from '../lib/proofValidation';
+import LearningIcon from './LearningIcon';
 import { RouteArtwork } from './PathWiseBrand';
-import { httpLink, levelLabels, stepLabels } from '../lib/roadmap';
+import { formatStudyTime, httpLink, levelLabels, stepLabels } from '../lib/roadmap';
 import './step-submission.css';
 
 const fields = {
@@ -10,26 +14,26 @@ const fields = {
   PROJECT: ['Project link', 'Share a repository or live demo URL starting with http:// or https://.'],
 };
 
-function validate(type, value) {
-  if (!value) return 'Add your proof before submitting.';
-  if (value.length > 2000) return 'Use 2,000 characters or fewer.';
-  if (type === 'PROJECT' && !httpLink(value)) return 'Enter a valid http:// or https:// URL.';
-  if (type === 'TASK' && !httpLink(value) && value.length < 30) return 'Add a web link or a note of at least 30 characters.';
-  if ((type === 'VIDEO' || type === 'ARTICLE') && value.length < 20) return 'Write at least 20 characters.';
-  return '';
-}
-
 export default function StepSubmissionDialog({ step, number, onSave, onClose }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   const input = useRef(null);
   const submitting = useRef(false);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { logout } = useAuth();
+  const [mode, setMode] = useState('link');
   const [value, setValue] = useState('');
   const [touched, setTouched] = useState(false);
   const [failure, setFailure] = useState('');
   const [saving, setSaving] = useState(false);
-  const [label, instructions] = fields[step.type] || ['Proof', 'Describe your work.'];
-  const error = touched ? validate(step.type, value.trim()) : '';
+  const isTask = step.type === 'TASK';
+  const useLink = step.type === 'PROJECT' || (isTask && mode === 'link');
+  const [label, instructions] = isTask
+    ? (useLink ? ['Solution link', 'Paste a web link to your code, screenshot, or demo.'] : ['Written note', 'Describe your work in at least 30 characters.'])
+    : fields[step.type] || ['Proof', 'Describe your work.'];
+  const validation = validateProof(step.type, value, isTask ? mode : undefined);
+  const error = touched ? validation.error : '';
   const resource = httpLink(step.url);
   const proofLink = step.type === 'PROJECT' || step.type === 'TASK' ? httpLink(step.proof) : null;
 
@@ -52,7 +56,7 @@ export default function StepSubmissionDialog({ step, number, onSave, onClose }) 
     if (submitting.current) return;
     setTouched(true);
     setFailure('');
-    if (validate(step.type, value.trim())) {
+    if (!validation.valid) {
       input.current.focus();
       return;
     }
@@ -66,6 +70,11 @@ export default function StepSubmissionDialog({ step, number, onSave, onClose }) 
       }
     } catch (error) {
       submitting.current = false;
+      if (error.status === 401) {
+        logout();
+        navigate('/login', { replace: true, state: { from: pathname } });
+        return;
+      }
       if (dialog.current) {
         setFailure(error.message || 'Couldn’t save your proof. Try again.');
         setSaving(false);
@@ -75,7 +84,7 @@ export default function StepSubmissionDialog({ step, number, onSave, onClose }) 
 
   const fieldProps = {
     value, id: 'step-proof', ref: input, readOnly: saving, required: true, maxLength: 2000,
-    'aria-describedby': error ? 'proof-instructions proof-error' : 'proof-instructions',
+    'aria-describedby': ['proof-instructions', !useLink && 'proof-count', error && 'proof-error'].filter(Boolean).join(' '),
     'aria-invalid': error ? true : undefined,
     onChange: (event) => { setValue(event.target.value); setFailure(''); },
     onBlur: () => setTouched(true),
@@ -83,13 +92,19 @@ export default function StepSubmissionDialog({ step, number, onSave, onClose }) 
 
   return (
     <dialog className="proof-dialog" ref={dialog} aria-labelledby="proof-dialog-title"
-      closedby={saving ? 'none' : 'closerequest'} onCancel={(event) => { event.preventDefault(); dismiss(); }}>
+      closedby={saving ? 'none' : 'any'} onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClose={() => { if (!dialog.current?.open) onClose(); }}
+      onClick={(event) => {
+        if (event.currentTarget !== event.target) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dismiss();
+      }}>
       <header className="proof-header">
         <RouteArtwork className="proof-route" />
         <div className="proof-heading" tabIndex={-1} ref={heading}>
-          <div className="proof-marker"><span>Step {number}</span><span>{stepLabels[step.type]}</span><span>{levelLabels[step.level]}</span></div>
+          <div className="proof-marker"><span>Step {number}</span><LearningIcon type={step.type} size={17} /><span>{stepLabels[step.type]}</span><span>{levelLabels[step.level]}</span></div>
           <h2 id="proof-dialog-title">{step.title}</h2>
-          {step.estMinutes > 0 && <p>{step.estMinutes} min</p>}
+          <p>Worth {step.weight} {step.weight === 1 ? 'point' : 'points'}{step.estMinutes > 0 && ` · ${formatStudyTime(step.estMinutes)}`}</p>
         </div>
         <button type="button" className="proof-close" aria-label="Close dialog" disabled={saving} onClick={dismiss}>×</button>
       </header>
@@ -97,19 +112,28 @@ export default function StepSubmissionDialog({ step, number, onSave, onClose }) 
         {resource && <a className="proof-open-resource pw-button" href={resource} target="_blank" rel="noopener noreferrer">Open resource ↗</a>}
         {step.completed ? (
           <section className="proof-saved" aria-label="Submitted proof">
-            <p className="pw-badge">Completed</p>
+            {failure && <p className="proof-error" role="alert">{failure}</p>}
+            <p className="pw-badge">Completed{step.completedAt && <> · <time dateTime={step.completedAt}>{new Date(step.completedAt).toLocaleDateString()}</time></>}</p>
             {step.proof && (proofLink ? <a href={proofLink} target="_blank" rel="noopener noreferrer">View submitted proof ↗</a> : <p>{step.proof}</p>)}
           </section>
         ) : (
           <form onSubmit={submit} noValidate aria-busy={saving}>
+            {isTask && <fieldset disabled={saving} className="proof-mode">
+              <legend>Proof type</legend>
+              {Object.entries({ link: 'Link', note: 'Written note' }).map(([option, text]) => (
+                <label key={option}><input type="radio" name="proof-type" checked={mode === option}
+                  onChange={() => { setMode(option); setValue(''); setTouched(false); setFailure(''); }} />{text}</label>
+              ))}
+            </fieldset>}
             <label htmlFor="step-proof">{label}</label>
             <p id="proof-instructions">{instructions}</p>
-            {step.type === 'PROJECT' ? <input type="url" placeholder="https://" {...fieldProps} /> : <textarea rows={4} {...fieldProps} />}
+            {useLink ? <input type="url" placeholder="https://" {...fieldProps} /> : <textarea rows={4} {...fieldProps} />}
+            {!useLink && <p id="proof-count">{value.length} / 2,000 characters</p>}
             {error && <p id="proof-error" className="proof-error">{error}</p>}
             {failure && <p className="proof-error" role="alert">{failure}</p>}
             <div className="proof-actions">
               <button type="button" className="pw-button" disabled={saving} onClick={dismiss}>Cancel</button>
-              <button type="submit" className="pw-button pw-button--primary" disabled={saving || Boolean(error)}>{saving ? 'Saving…' : 'Submit proof'}</button>
+              <button type="submit" className="pw-button pw-button--primary" disabled={saving || !validation.valid}>{saving ? <><span className="proof-spinner" aria-hidden="true" />Saving…</> : 'Submit proof'}</button>
             </div>
           </form>
         )}

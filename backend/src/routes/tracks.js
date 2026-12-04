@@ -1,5 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { Prisma } = require('@prisma/client');
 const prisma = require('../db');
 const { WEIGHTS, calculateProgress, validateProof } = require('../services/progress');
 
@@ -43,6 +44,62 @@ router.get('/recommended', async (req, res, next) => {
   }
 });
 
+router.get('/mine', async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const [saved, completed] = await Promise.all([
+      prisma.userTrack.findMany({
+        where: { userId },
+        select: { trackId: true, isCurrent: true, isRecommended: true, reason: true, startedAt: true },
+      }),
+      prisma.$queryRaw`
+        SELECT r.track_id AS "trackId", p.resource_id AS "resourceId", p.completed_at AS "completedAt"
+        FROM progress p JOIN resources r ON r.id = p.resource_id
+        WHERE p.user_id = ${userId}
+      `,
+    ]);
+
+    const byTrack = new Map(saved.map((row) => [
+      row.trackId, { ...row, ids: [], lastActivityAt: null },
+    ]));
+    const savedIds = new Set(byTrack.keys());
+    for (const row of completed) {
+      const track = byTrack.get(row.trackId) ?? {
+        isCurrent: false, isRecommended: false, reason: null, startedAt: row.completedAt, ids: [], lastActivityAt: null,
+      };
+      track.ids.push(row.resourceId);
+      if (track.lastActivityAt === null || row.completedAt > track.lastActivityAt) track.lastActivityAt = row.completedAt;
+      if (!savedIds.has(row.trackId) && row.completedAt < track.startedAt) {
+        track.startedAt = row.completedAt;
+      }
+      byTrack.set(row.trackId, track);
+    }
+    if (!byTrack.size) return res.json({ tracks: [], current: null });
+
+    const rows = await prisma.$queryRaw`
+      SELECT t.id AS "trackId", t.name, t.description, r.id, r.type, r.weight
+      FROM tracks t LEFT JOIN resources r ON r.track_id = t.id AND r.is_active
+      WHERE t.id IN (${Prisma.join([...byTrack.keys()])})
+      ORDER BY t.id, r.id
+    `;
+    const resourcesByTrack = new Map();
+    for (const { trackId, name, description, id, type, weight } of rows) {
+      if (!resourcesByTrack.has(trackId)) resourcesByTrack.set(trackId, {
+        track: { id: trackId, name, description }, resources: [],
+      });
+      if (id !== null) resourcesByTrack.get(trackId).resources.push({ id, type, weight });
+    }
+
+    const tracks = Array.from(resourcesByTrack, ([trackId, { track, resources }]) => {
+      const { isCurrent, isRecommended, reason, startedAt, lastActivityAt, ids } = byTrack.get(trackId);
+      return { track, isCurrent, isRecommended, reason, startedAt, lastActivityAt, progress: calculateProgress(resources, ids) };
+    });
+    return res.json({ tracks, current: tracks.find((row) => row.isCurrent)?.track.id ?? null });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.post('/:id/select', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
@@ -51,6 +108,8 @@ router.post('/:id/select', async (req, res, next) => {
     if (!track) return res.status(404).json({ error: 'Track not found.' });
 
     await prisma.$transaction(async (tx) => {
+      // Serialize selection for this student, including a first selection with no saved rows.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${req.user.id} FOR UPDATE`;
       await tx.userTrack.updateMany({ where: { userId: req.user.id }, data: { isCurrent: false } });
       await tx.userTrack.upsert({
         where: { userId_trackId: { userId: req.user.id, trackId: id } },

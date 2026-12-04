@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../components/AuthContext';
 import { RouteArtwork } from '../components/PathWiseBrand';
 import { getTrackStyle } from '../careerTracks';
 import { api } from '../lib/api';
-import { httpLink, loadRoadmap, studyActivity } from '../lib/roadmap';
+import { httpLink, stepLabels, studyActivity } from '../lib/roadmap';
 import LearningIcon from '../components/LearningIcon';
 import ProgressMeter from '../components/ProgressMeter';
 import { Skeleton } from '../components/Feedback';
@@ -96,14 +96,8 @@ function LearningHistory() {
     let active = true;
     async function load() {
       try {
-        const { tracks } = await api.get('/tracks');
-        const results = await Promise.allSettled(tracks.map(({ id }) => loadRoadmap(id)));
-        if (active) {
-          setData({
-            partial: results.some((result) => result.status === 'rejected'),
-            roadmaps: results.flatMap((result) => result.status === 'fulfilled' ? [result.value] : []),
-          });
-        }
+        const [saved, history] = await Promise.all([api.get('/tracks/mine'), api.get('/me/progress')]);
+        if (active) setData({ ...history, tracks: saved.tracks });
       } catch { if (active) setFailed(true); }
     }
     load();
@@ -112,43 +106,42 @@ function LearningHistory() {
 
   if (failed) return <section className="profile-history"><h2>Learning activity</h2><p role="alert">Couldn’t load your activity.</p><button className="profile-quiet-link" type="button" onClick={() => { setFailed(false); setRetry((value) => value + 1); }}>Try again</button></section>;
   if (!data) return <section className="profile-history"><h2>Learning activity</h2><Skeleton label="Loading your activity…" /></section>;
-  const started = data.roadmaps.filter((item) => item.progress.completedCount > 0);
-  const completed = started.flatMap((item) => item.steps.filter((step) => step.completed).map((step) => ({ ...step, track: item.track })));
-  completed.sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
-  const xp = started.reduce((sum, item) => sum + item.progress.completedWeight, 0);
+  const started = data.tracks.filter((item) => item.isCurrent || item.lastActivityAt || !item.isRecommended);
+  const completed = data.completions;
+  const xp = data.totals.points;
   const streak = studyActivity(completed);
-  const finished = started.filter((item) => item.progress.totalCount === item.progress.completedCount);
+  const finished = started.some(({ progress }) => progress.totalCount > 0 && progress.totalCount === progress.completedCount);
   const achievements = [
-    ['CHECK', 'First proof', 'Complete a learning step', completed.length > 0],
+    ['CHECK', 'First proof', 'Complete a learning step', data.totals.completedCount > 0],
     ['PROJECT', 'Project built', 'Complete a project', completed.some((step) => step.type === 'PROJECT')],
     ['FLAME', 'Three-day streak', 'Learn three days in a row', streak >= 3],
-    ['STAR', 'Track finisher', 'Complete a full track', finished.length > 0],
+    ['STAR', 'Track finisher', 'Complete a full track', finished],
   ];
 
   return (
     <section className="profile-history" aria-labelledby="profile-history-title">
       <h2 id="profile-history-title">Learning activity</h2>
-      {data.partial && <p role="status">Some track activity couldn’t be loaded. These totals reflect the tracks available right now.</p>}
       <div className="profile-stats">
-        {[['STAR', xp, 'Total XP'], ['CHECK', completed.length, 'Steps completed'], ['FLAME', streak, 'Day streak'], ['MAP', started.length, 'Tracks with progress']].map(([icon, value, label]) => (
+        {[['STAR', xp, 'Total XP'], ['CHECK', data.totals.completedCount, 'Steps completed'], ['FLAME', streak, 'Day streak'], ['MAP', started.length, 'Tracks started']].map(([icon, value, label]) => (
           <div key={label}><LearningIcon type={icon} /><strong>{value}</strong><span>{label}</span></div>
         ))}
       </div>
-      {!!started.length && <div className="profile-history-grid">
+      {!started.length && <p>You haven’t started a track yet. <Link className="profile-quiet-link" to="/tracks">Explore tracks</Link></p>}
+      {!!(started.length || completed.length) && <div className="profile-history-grid">
         <section aria-labelledby="profile-progress-title">
-          <h3 id="profile-progress-title">Track progress</h3>
-          <ul>{started.map(({ track, progress }) => (
-            <li key={track.id}><ProgressMeter value={progress.percent} label={`${track.name} progress`} ring /><Link to={`/tracks/${track.id}`}>{track.name}</Link></li>
+          <h3 id="profile-progress-title">My tracks</h3>
+          <ul>{started.map(({ track, progress, isCurrent }) => (
+            <li key={track.id}><ProgressMeter value={progress.percent} label={`${track.name} progress`} ring /><Link to={`/tracks/${track.id}`}>{track.name}</Link>{isCurrent && <span className="pw-badge">Current</span>}</li>
           ))}</ul>
         </section>
         <section aria-labelledby="profile-proof-title">
           <h3 id="profile-proof-title">Recent completions</h3>
           <ol>{completed.slice(0, 10).map((step) => {
             const link = ['TASK', 'PROJECT'].includes(step.type) ? httpLink(step.proof) : null;
-            return <li key={step.id}>
+            return <li key={step.resourceId}>
               <LearningIcon type="CHECK" size={17} />
-              <div><strong>{step.title}</strong><p>{step.track.name}</p>
-                {step.proof && <details><summary>View proof</summary>{link ? <a href={link} target="_blank" rel="noopener noreferrer">Open proof ↗</a> : <p>{step.proof}</p>}</details>}
+              <div><strong>{step.title}</strong><p>{step.track.name} · {stepLabels[step.type]} · <time dateTime={step.completedAt}>{new Date(step.completedAt).toLocaleDateString()}</time></p>
+                {step.proof && <details><summary>View full proof</summary>{link ? <a href={link} target="_blank" rel="noopener noreferrer">Open proof ↗</a> : <p>{step.proof}</p>}</details>}
               </div>
             </li>;
           })}</ol>
@@ -165,7 +158,8 @@ function LearningHistory() {
 }
 
 export default function Profile() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const initials = user.name.trim().split(/\s+/).slice(0, 2)
     .map((part) => [...part][0]).join('').toLocaleUpperCase();
   const rows = [
@@ -199,6 +193,10 @@ export default function Profile() {
               </div>
             ))}
           </dl>
+          <div className="profile-account-actions">
+            <p>Profile editing is coming soon.</p>
+            <button className="pw-button" type="button" onClick={() => { logout(); navigate('/login', { replace: true }); }}>Log out</button>
+          </div>
         </section>
       </div>
 
