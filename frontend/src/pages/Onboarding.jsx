@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useMotionPreference } from '../hooks/useMotionPreference';
+import { motionSpring } from '../motion/tokens';
+import ProgressMeter from '../components/ProgressMeter';
 import { api } from '../lib/api';
-import { RouteArtwork } from '../components/PathWiseBrand';
+import { PathWiseMark, RouteArtwork } from '../components/PathWiseBrand';
 import PathWiseLoading from '../components/PathWiseLoading';
 
 const guidedAnswers = {
@@ -13,7 +16,7 @@ const guidedAnswers = {
 
 export default function Onboarding() {
   const navigate = useNavigate();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMotionPreference();
   const [searchParams] = useSearchParams();
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
@@ -163,9 +166,17 @@ export default function Onboarding() {
     <section className="pathwise-journey px-4 py-8 sm:px-8 sm:py-14">
       <RouteArtwork className="panel-route" />
       <div className="mx-auto max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--accent-text)">
-          {followUpMode ? 'Follow-up' : 'Question'} {index + 1} of {questions.length}
-        </p>
+        <div className="journey-top">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--accent-text)" aria-live="polite">
+            {followUpMode ? 'Follow-up' : 'Question'} {index + 1} of {questions.length}
+          </p>
+          <motion.span key={answered ? 'answered' : 'waiting'} className="journey-companion" aria-hidden="true"
+            initial={reducedMotion ? false : { scale: .8 }} animate={{ scale: 1 }}
+            transition={reducedMotion ? { duration: 0 } : motionSpring}>
+            <PathWiseMark />
+          </motion.span>
+        </div>
+        <ProgressMeter value={Math.round(index / questions.length * 100)} label="Questionnaire progress" />
         <div aria-hidden="true" className="my-6 flex items-center">
           {questions.map((step, position) => (
             <div key={step.id} className={position ? 'flex flex-1 items-center' : 'flex items-center'}>
@@ -180,7 +191,7 @@ export default function Onboarding() {
           className="pathwise-glass p-5 sm:p-9"
           initial={reducedMotion ? false : { opacity: 0.65, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22 }}
+          transition={reducedMotion ? { duration: 0 } : motionSpring}
         >
           <h1 id="journey-prompt" className="text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{question.prompt}</h1>
 

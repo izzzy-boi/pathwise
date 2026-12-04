@@ -24,6 +24,13 @@
   border-color: var(--accent-text);
   background: var(--selected);
 }
+.journey-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; }
+.journey-companion { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: .85rem; background: var(--selected); }
+.journey-companion svg { width: 1.55rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .pathwise-option:has(:checked) > span { animation: answer-press .24s var(--motion-ease); }
+}
+@keyframes answer-press { 50% { transform: translateY(-2px) scale(1.02); } }
 .pathwise-journey :focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 3px;
