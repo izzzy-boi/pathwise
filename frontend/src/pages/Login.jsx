@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../components/auth-polish.css';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthHero from '../components/AuthHero';
 import { RouteArtwork } from '../components/PathWiseBrand';
