@@ -1,0 +1,149 @@
+track,type,title,url,level,estMinutes
+Backend Development,ARTICLE,Backend Developer Roadmap (roadmap.sh),https://roadmap.sh/backend,BEGINNER,20
+Backend Development,ARTICLE,An overview of HTTP (MDN),https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview,BEGINNER,30
+Backend Development,ARTICLE,Introduction to Node.js,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs,BEGINNER,30
+Backend Development,ARTICLE,Express routing guide,https://expressjs.com/en/guide/routing.html,BEGINNER,30
+Backend Development,TASK,Build a Hello World Express server and add 3 routes,https://expressjs.com/en/starter/hello-world.html,BEGINNER,90
+Backend Development,ARTICLE,Prisma getting started,https://www.prisma.io/docs/getting-started,INTERMEDIATE,45
+Backend Development,ARTICLE,PostgreSQL tutorial,https://www.postgresqltutorial.com/,INTERMEDIATE,120
+Backend Development,ARTICLE,Introduction to JSON Web Tokens,https://jwt.io/introduction,INTERMEDIATE,20
+Backend Development,ARTICLE,OWASP API Security Top 10,https://owasp.org/API-Security/,ADVANCED,45
+Backend Development,PROJECT,Build a REST API with auth (JWT) and a Postgres database,https://expressjs.com/en/starter/hello-world.html,INTERMEDIATE,600
+QA and Testing,ARTICLE,QA Engineer Roadmap (roadmap.sh),https://roadmap.sh/qa,BEGINNER,20
+QA and Testing,ARTICLE,The Practical Test Pyramid (Martin Fowler),https://martinfowler.com/articles/practical-test-pyramid.html,BEGINNER,45
+QA and Testing,ARTICLE,Postman API testing introduction,https://learning.postman.com/docs/introduction/overview/,BEGINNER,30
+QA and Testing,ARTICLE,Jest getting started,https://jestjs.io/docs/getting-started,INTERMEDIATE,40
+QA and Testing,TASK,Write 10 unit tests for a small function library,https://jestjs.io/docs/getting-started,BEGINNER,120
+QA and Testing,ARTICLE,Playwright installation and first test,https://playwright.dev/docs/intro,INTERMEDIATE,45
+QA and Testing,ARTICLE,Selenium WebDriver getting started,https://www.selenium.dev/documentation/webdriver/getting_started/,INTERMEDIATE,45
+QA and Testing,TASK,Write a bug report and test plan for a real website,https://www.ministryoftesting.com/,BEGINNER,90
+QA and Testing,PROJECT,Build an end-to-end Playwright test suite for a web app,https://playwright.dev/docs/intro,ADVANCED,480
+DevOps and Cloud,ARTICLE,DevOps Roadmap (roadmap.sh),https://roadmap.sh/devops,BEGINNER,20
+DevOps and Cloud,ARTICLE,Linux Journey,https://linuxjourney.com/,BEGINNER,180
+DevOps and Cloud,ARTICLE,Pro Git book,https://git-scm.com/book/en/v2,BEGINNER,120
+DevOps and Cloud,ARTICLE,Docker get started,https://docs.docker.com/get-started/,INTERMEDIATE,60
+DevOps and Cloud,TASK,Containerize a Node.js app with a Dockerfile,https://docs.docker.com/get-started/,INTERMEDIATE,120
+DevOps and Cloud,ARTICLE,GitHub Actions quickstart,https://docs.github.com/en/actions/quickstart,INTERMEDIATE,45
+DevOps and Cloud,ARTICLE,Kubernetes basics tutorial,https://kubernetes.io/docs/tutorials/kubernetes-basics/,ADVANCED,90
+DevOps and Cloud,ARTICLE,Terraform tutorials,https://developer.hashicorp.com/terraform/tutorials,ADVANCED,120
+DevOps and Cloud,PROJECT,Set up a CI/CD pipeline that tests and deploys a containerized app,https://docs.github.com/en/actions/quickstart,ADVANCED,600
+Machine Learning and AI,VIDEO,Machine Learning for Everybody - freeCodeCamp,https://www.youtube.com/watch?v=i_LwzRVP7bg,BEGINNER,600
+Machine Learning and AI,ARTICLE,Machine Learning Roadmap (roadmap.sh),https://roadmap.sh/machine-learning,BEGINNER,20
+Machine Learning and AI,ARTICLE,Scikit-learn getting started,https://scikit-learn.org/stable/getting_started.html,BEGINNER,60
+Machine Learning and AI,VIDEO,PyTorch for Deep Learning - freeCodeCamp,https://www.youtube.com/watch?v=V_xro1bcAuA,INTERMEDIATE,180
+Machine Learning and AI,TASK,Build a regression model with scikit-learn,https://scikit-learn.org/stable/tutorial/basic/tutorial.html,INTERMEDIATE,180
+Machine Learning and AI,ARTICLE,Neural networks by 3Blue1Brown,https://www.3blue1brown.com/topics/neural-networks,INTERMEDIATE,120
+Machine Learning and AI,TASK,Train and evaluate a classifier on a real dataset,https://scikit-learn.org/stable/modules/cross_validation.html,ADVANCED,240
+Machine Learning and AI,PROJECT,Build and deploy an ML inference API,https://pytorch.org/tutorials/beginner/deploy_seq2seq_hybrid_frontend_tutorial.html,ADVANCED,600
+Generative AI and LLM Engineering,VIDEO,Generative AI for Beginners - Microsoft,https://www.youtube.com/watch?v=mEsleV16qdo,BEGINNER,180
+Generative AI and LLM Engineering,ARTICLE,Prompt engineering guide,https://www.promptingguide.ai/,BEGINNER,60
+Generative AI and LLM Engineering,ARTICLE,OpenAI embeddings guide,https://platform.openai.com/docs/guides/embeddings,BEGINNER,45
+Generative AI and LLM Engineering,VIDEO,Build a RAG application - freeCodeCamp,https://www.youtube.com/watch?v=QdDoFfkVkcw,INTERMEDIATE,300
+Generative AI and LLM Engineering,ARTICLE,RAG concepts,https://www.pinecone.io/learn/retrieval-augmented-generation/,INTERMEDIATE,45
+Generative AI and LLM Engineering,TASK,Create an embedding search for a small document set,https://platform.openai.com/docs/guides/embeddings,INTERMEDIATE,180
+Generative AI and LLM Engineering,TASK,Evaluate an LLM response with a rubric,https://platform.openai.com/docs/guides/evals,ADVANCED,180
+Generative AI and LLM Engineering,PROJECT,Build a RAG agent with retrieval and evaluation,https://python.langchain.com/docs/tutorials/rag/,ADVANCED,600
+Data Science and Analytics,VIDEO,Data Analysis with Python - freeCodeCamp,https://www.youtube.com/watch?v=GPVsHOlRBBI,BEGINNER,480
+Data Science and Analytics,ARTICLE,Data Analyst Roadmap (roadmap.sh),https://roadmap.sh/data-analyst,BEGINNER,20
+Data Science and Analytics,ARTICLE,Pandas getting started,https://pandas.pydata.org/docs/getting_started/index.html,BEGINNER,60
+Data Science and Analytics,ARTICLE,Statistics fundamentals,https://www.khanacademy.org/math/statistics-probability,INTERMEDIATE,120
+Data Science and Analytics,VIDEO,Tableau training,https://www.tableau.com/learn/training,INTERMEDIATE,180
+Data Science and Analytics,TASK,Clean and analyze a CSV dataset with pandas,https://pandas.pydata.org/docs/getting_started/intro_tutorials/01_table_oriented.html,INTERMEDIATE,180
+Data Science and Analytics,TASK,Build a SQL dashboard for a sample database,https://mode.com/sql-tutorial/,ADVANCED,240
+Data Science and Analytics,PROJECT,Publish an exploratory data analysis report with visualizations,https://plotly.com/python/,ADVANCED,600
+Data Engineering,VIDEO,Apache Airflow course - freeCodeCamp,https://www.youtube.com/watch?v=K9AnJ9_ZAXE,BEGINNER,300
+Data Engineering,ARTICLE,Data Engineer Roadmap (roadmap.sh),https://roadmap.sh/data-engineer,BEGINNER,20
+Data Engineering,ARTICLE,SQLBolt interactive SQL lessons,https://sqlbolt.com/,BEGINNER,120
+Data Engineering,ARTICLE,Apache Airflow concepts,https://airflow.apache.org/docs/apache-airflow/stable/concepts/index.html,INTERMEDIATE,60
+Data Engineering,VIDEO,PostgreSQL tutorial - freeCodeCamp,https://www.youtube.com/watch?v=HXV3zeQKqGY,INTERMEDIATE,300
+Data Engineering,TASK,Create a Python ETL pipeline from CSV to PostgreSQL,https://www.postgresql.org/docs/current/index.html,INTERMEDIATE,240
+Data Engineering,TASK,Design a warehouse schema with fact and dimension tables,https://docs.snowflake.com/en/user-guide/intro-key-concepts,ADVANCED,240
+Data Engineering,PROJECT,Build an automated batch and streaming data pipeline,https://kafka.apache.org/quickstart,ADVANCED,600
+Cybersecurity,VIDEO,Introduction to Cybersecurity - Cisco Skills for All,https://skillsforall.com/course/cybersecurity-essentials,BEGINNER,180
+Cybersecurity,ARTICLE,Cyber Security Roadmap (roadmap.sh),https://roadmap.sh/cyber-security,BEGINNER,20
+Cybersecurity,ARTICLE,What is a computer network? - MDN,https://developer.mozilla.org/en-US/docs/Learn/Common_questions/Web_mechanics/How_does_the_Internet_work,BEGINNER,45
+Cybersecurity,ARTICLE,OWASP Top 10,https://owasp.org/www-project-top-ten/,INTERMEDIATE,60
+Cybersecurity,VIDEO,Ethical hacking course - freeCodeCamp,https://www.youtube.com/watch?v=3Kq1MIfTWCE,INTERMEDIATE,600
+Cybersecurity,TASK,Identify and mitigate an OWASP vulnerability in a demo app,https://owasp.org/www-project-web-security-testing-guide/,INTERMEDIATE,180
+Cybersecurity,TASK,Perform a vulnerability scan with a practice lab,https://portswigger.net/web-security,ADVANCED,240
+Cybersecurity,PROJECT,Complete a documented secure code and threat-model review,https://owasp.org/www-project-threat-modeling/,ADVANCED,600
+System Design and Software Architecture,VIDEO,System Design for Beginners - freeCodeCamp,https://www.youtube.com/watch?v=SgWbPzxayeo,BEGINNER,240
+System Design and Software Architecture,ARTICLE,System Design Roadmap (roadmap.sh),https://roadmap.sh/system-design,BEGINNER,20
+System Design and Software Architecture,ARTICLE,Microservices architecture,https://microservices.io/patterns/microservices.html,BEGINNER,45
+System Design and Software Architecture,ARTICLE,PostgreSQL documentation,https://www.postgresql.org/docs/current/index.html,INTERMEDIATE,60
+System Design and Software Architecture,VIDEO,Software architecture foundations - freeCodeCamp,https://www.youtube.com/watch?v=SqcXj0X6CkU,INTERMEDIATE,300
+System Design and Software Architecture,TASK,Draw a service architecture and capacity estimate for a web app,https://github.com/donnemartin/system-design-primer,INTERMEDIATE,240
+System Design and Software Architecture,TASK,Design a notification system with failure handling,https://github.com/donnemartin/system-design-primer,ADVANCED,240
+System Design and Software Architecture,PROJECT,Write and prototype an architecture for a scalable distributed system,https://aws.amazon.com/architecture/,ADVANCED,600
+Data Structures and Algorithms,VIDEO,Data Structures and Algorithms - freeCodeCamp,https://www.youtube.com/watch?v=8hly31xKli0,BEGINNER,600
+Data Structures and Algorithms,ARTICLE,Learn algorithms and data structures - VisuAlgo,https://visualgo.net/en,BEGINNER,60
+Data Structures and Algorithms,ARTICLE,Big-O Cheat Sheet,https://www.bigocheatsheet.com/,BEGINNER,45
+Data Structures and Algorithms,ARTICLE,Data structures and algorithms roadmap,https://roadmap.sh/computer-science,INTERMEDIATE,20
+Data Structures and Algorithms,VIDEO,Dynamic programming course - freeCodeCamp,https://www.youtube.com/watch?v=oBt53YbR9Kk,INTERMEDIATE,480
+Data Structures and Algorithms,TASK,Solve and explain five array and string problems,https://leetcode.com/explore/learn/card/array-and-string/,INTERMEDIATE,240
+Data Structures and Algorithms,TASK,Solve three graph problems and document tradeoffs,https://leetcode.com/explore/learn/card/graph/,ADVANCED,240
+Data Structures and Algorithms,PROJECT,Build and test a problem-solving library with complexity analysis,https://github.com/TheAlgorithms/Python,ADVANCED,600
+UI/UX Design,VIDEO,UI/UX design course - freeCodeCamp,https://www.youtube.com/watch?v=c9Wg6Cb_YlU,BEGINNER,480
+UI/UX Design,ARTICLE,Design Systems Roadmap (roadmap.sh),https://roadmap.sh/design-system,BEGINNER,20
+UI/UX Design,ARTICLE,Figma getting started,https://www.figma.com/resource-library/,BEGINNER,60
+UI/UX Design,ARTICLE,User research methods,https://www.nngroup.com/articles/which-ux-research-methods/,INTERMEDIATE,45
+UI/UX Design,ARTICLE,Accessibility fundamentals,https://www.w3.org/WAI/fundamentals/accessibility-intro/,INTERMEDIATE,45
+UI/UX Design,TASK,Create a paper prototype and test it with three users,https://www.nngroup.com/articles/paper-prototyping/,INTERMEDIATE,180
+UI/UX Design,TASK,Build a small reusable component library in Figma,https://help.figma.com/hc/en-us/articles/360038662654,ADVANCED,240
+UI/UX Design,PROJECT,Research and prototype a complete mobile app experience,https://www.figma.com/community,ADVANCED,600
+Game Development,VIDEO,Unity beginner course - freeCodeCamp,https://www.youtube.com/watch?v=gB1F9G0JXOo,BEGINNER,300
+Game Development,ARTICLE,Game Developer Roadmap (roadmap.sh),https://roadmap.sh/game-developer,BEGINNER,20
+Game Development,ARTICLE,Godot step-by-step,https://docs.godotengine.org/en/stable/getting_started/step_by_step/index.html,BEGINNER,120
+Game Development,ARTICLE,Unity Learn tutorials,https://learn.unity.com/,INTERMEDIATE,180
+Game Development,VIDEO,Godot course - freeCodeCamp,https://www.youtube.com/watch?v=S8lMTwSRoRg,INTERMEDIATE,300
+Game Development,TASK,Create a 2D scene with movement and collision,https://docs.godotengine.org/en/stable/getting_started/first_2d_game/index.html,INTERMEDIATE,240
+Game Development,TASK,Add scoring and a persistent high score to a prototype,https://docs.godotengine.org/en/stable/tutorials/io/saving_games.html,ADVANCED,240
+Game Development,PROJECT,Build and publish a complete small 2D game,https://itch.io/developers,ADVANCED,600
+Embedded Systems and IoT,VIDEO,IoT course - freeCodeCamp,https://www.youtube.com/watch?v=8oCk3r2P0VY,BEGINNER,300
+Embedded Systems and IoT,ARTICLE,Introduction to embedded systems,https://learn.sparkfun.com/tutorials/embedded-programming,BEGINNER,20
+Embedded Systems and IoT,ARTICLE,What is the Internet of Things? - Azure,https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-the-internet-of-things,BEGINNER,45
+Embedded Systems and IoT,ARTICLE,Arduino getting started,https://docs.arduino.cc/learn/starting-guide/getting-started-arduino,BEGINNER,90
+Embedded Systems and IoT,VIDEO,ESP32 course - freeCodeCamp,https://www.youtube.com/watch?v=kZdqvS6xRKk,INTERMEDIATE,300
+Embedded Systems and IoT,TASK,Read a sensor and log readings on an embedded board,https://docs.arduino.cc/built-in-examples/basics/AnalogReadSerial/,INTERMEDIATE,180
+Embedded Systems and IoT,TASK,Connect a device securely to an MQTT broker,https://mqtt.org/getting-started/,ADVANCED,240
+Embedded Systems and IoT,PROJECT,Build an IoT monitoring device with an alert dashboard,https://learn.microsoft.com/en-us/azure/iot-hub/,ADVANCED,600
+Blockchain and Web3,VIDEO,Solidity blockchain development course - freeCodeCamp,https://www.youtube.com/watch?v=gyMwXuJrbJQ,BEGINNER,1000
+Blockchain and Web3,ARTICLE,Blockchain Developer Roadmap (roadmap.sh),https://roadmap.sh/blockchain,BEGINNER,20
+Blockchain and Web3,ARTICLE,Bitcoin whitepaper,https://bitcoin.org/bitcoin.pdf,BEGINNER,60
+Blockchain and Web3,ARTICLE,Ethereum developer docs,https://ethereum.org/en/developers/docs/,INTERMEDIATE,60
+Blockchain and Web3,VIDEO,Web3 development course - freeCodeCamp,https://www.youtube.com/watch?v=M576WGiDBdQ,INTERMEDIATE,600
+Blockchain and Web3,TASK,Build and test a simple Solidity contract locally,https://docs.soliditylang.org/en/latest/introduction-to-smart-contracts.html,INTERMEDIATE,240
+Blockchain and Web3,TASK,Review a contract for common security vulnerabilities,https://consensys.github.io/smart-contract-best-practices/,ADVANCED,240
+Blockchain and Web3,PROJECT,Deploy a tested dApp with a wallet-connected frontend,https://ethereum.org/en/developers/tutorials/,ADVANCED,600
+Full-Stack Development,VIDEO,Full-stack web development course - freeCodeCamp,https://www.youtube.com/watch?v=nu_pCVPKzTk,BEGINNER,600
+Full-Stack Development,ARTICLE,Full-Stack Developer Roadmap (roadmap.sh),https://roadmap.sh/full-stack,BEGINNER,20
+Full-Stack Development,ARTICLE,MDN learn web development,https://developer.mozilla.org/en-US/docs/Learn_web_development,BEGINNER,180
+Full-Stack Development,ARTICLE,Express routing guide,https://expressjs.com/en/guide/routing.html,INTERMEDIATE,45
+Full-Stack Development,VIDEO,React course - freeCodeCamp,https://www.youtube.com/watch?v=bMknfKXIFA8,INTERMEDIATE,720
+Full-Stack Development,TASK,Build a REST API with authentication and validation,https://expressjs.com/en/guide/routing.html,INTERMEDIATE,240
+Full-Stack Development,TASK,Connect a React app to a database-backed API,https://react.dev/learn,ADVANCED,240
+Full-Stack Development,PROJECT,Deploy a complete full-stack application,https://docs.github.com/en/pages/getting-started-with-github-pages,ADVANCED,600
+Site Reliability Engineering,VIDEO,Site Reliability Engineering course - Google Cloud,https://www.youtube.com/watch?v=uTEL8Ff1Zvk,BEGINNER,180
+Site Reliability Engineering,ARTICLE,Google SRE book,https://sre.google/books/,BEGINNER,120
+Site Reliability Engineering,ARTICLE,What is SRE? - Google Cloud,https://cloud.google.com/sre,BEGINNER,45
+Site Reliability Engineering,ARTICLE,Observability overview - Grafana,https://grafana.com/docs/grafana/latest/getting-started/,INTERMEDIATE,60
+Site Reliability Engineering,VIDEO,Prometheus and Grafana course - freeCodeCamp,https://www.youtube.com/watch?v=9TJx7QTrTyo,INTERMEDIATE,300
+Site Reliability Engineering,TASK,Instrument a service and create latency and error dashboards,https://prometheus.io/docs/tutorials/getting_started/,INTERMEDIATE,240
+Site Reliability Engineering,TASK,Write a runbook and incident response checklist,https://sre.google/sre-book/managing-incidents/,ADVANCED,180
+Site Reliability Engineering,PROJECT,Improve a service's availability with SLOs monitoring and automation,https://sre.google/workbook/implementing-slos/,ADVANCED,600
+Frontend and Web Development,VIDEO,HTML and CSS course - freeCodeCamp,https://www.youtube.com/watch?v=mU6anWqZJcc,BEGINNER,600
+Frontend and Web Development,ARTICLE,Frontend Developer Roadmap (roadmap.sh),https://roadmap.sh/frontend,BEGINNER,20
+Frontend and Web Development,ARTICLE,MDN HTML basics,https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML/Getting_started_with_HTML,BEGINNER,45
+Frontend and Web Development,ARTICLE,MDN CSS fundamentals,https://developer.mozilla.org/en-US/docs/Learn/CSS/First_steps,BEGINNER,60
+Frontend and Web Development,VIDEO,JavaScript course - freeCodeCamp,https://www.youtube.com/watch?v=PkZNo7MFNFg,INTERMEDIATE,180
+Frontend and Web Development,TASK,Build an accessible responsive landing page,https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout/Responsive_Design,INTERMEDIATE,240
+Frontend and Web Development,TASK,Add keyboard and screen-reader friendly interactions,https://www.w3.org/WAI/ARIA/apg/,ADVANCED,180
+Frontend and Web Development,PROJECT,Build and deploy a React dashboard,https://react.dev/learn,ADVANCED,600
+Mobile App Development,VIDEO,Flutter course - freeCodeCamp,https://www.youtube.com/watch?v=VPvVD8t02U8,BEGINNER,1000
+Mobile App Development,ARTICLE,Mobile Developer Roadmap (roadmap.sh),https://roadmap.sh/android,BEGINNER,20
+Mobile App Development,ARTICLE,Android first app,https://developer.android.com/courses/android-basics-compose/course,BEGINNER,120
+Mobile App Development,ARTICLE,React Native getting started,https://reactnative.dev/docs/getting-started,BEGINNER,60
+Mobile App Development,VIDEO,iOS development course - freeCodeCamp,https://www.youtube.com/watch?v=BJ4N8m4VZ98,INTERMEDIATE,600
+Mobile App Development,TASK,Create a multi-screen app with navigation and local state,https://reactnative.dev/docs/navigation,INTERMEDIATE,240
+Mobile App Development,TASK,Integrate a mobile app with a REST API,https://developer.android.com/kotlin/connect,ADVANCED,240
+Mobile App Development,PROJECT,Publish a complete cross-platform mobile app prototype,https://docs.expo.dev/get-started/create-a-new-app/,ADVANCED,600

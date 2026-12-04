@@ -7,6 +7,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "make-admin": "node scripts/make-admin.js",
+    "check-resource-urls": "node scripts/check-resource-urls.js",
     "test": "node --test",
     "seed": "node prisma/seed.js"
   },
