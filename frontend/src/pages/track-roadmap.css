@@ -1,0 +1,73 @@
+.roadmap-page {
+  --roadmap-color: var(--accent-text);
+  --roadmap-tint: color-mix(in srgb, var(--roadmap-color) 15%, var(--panel));
+  --roadmap-edge: color-mix(in srgb, var(--roadmap-color) 46%, var(--line));
+  max-width: 70rem;
+  margin-inline: auto;
+}
+.roadmap-back { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; margin-bottom: .5rem; color: var(--muted); font-weight: 750; }
+.roadmap-back:hover { color: var(--accent-text); }
+.roadmap-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: clamp(1.25rem, 5vw, 3.35rem); border: 1px solid var(--roadmap-edge); border-radius: var(--radius-panel); background: radial-gradient(ellipse at 95% 18%, var(--roadmap-tint), transparent 73%), var(--panel); }
+.roadmap-art { position: absolute; z-index: -1; inset: auto -.6rem -1.5rem auto; width: min(68%, 36rem); color: var(--roadmap-edge); }
+.roadmap-hero h1 { margin-top: .6rem; max-width: 17ch; font-size: var(--text-title); line-height: .96; letter-spacing: -.055em; font-weight: 750; overflow-wrap: anywhere; }
+.roadmap-hero p:not(.pw-badge) { margin-top: .85rem; color: var(--muted); max-width: 49ch; }
+.roadmap-hero .pw-ring { flex: none; width: clamp(3.7rem, 11vw, 5.5rem); background: var(--panel); border-radius: 50%; }
+.roadmap-toolbar { position: sticky; z-index: 5; top: var(--site-header-offset, 0px); display: flex; align-items: center; gap: .85rem 1.3rem; margin-block: 1rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 1rem; background: color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter: blur(16px); }
+.roadmap-progress { flex: 1; min-width: 9rem; }
+.roadmap-progress > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .35rem; }
+.roadmap-progress span { color: var(--muted); font-size: .84rem; }
+.roadmap-rewards { display: flex; flex-wrap: wrap; gap: .35rem .75rem; }
+.roadmap-rewards span { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 800; }
+.roadmap-rewards svg { color: var(--accent-text); }
+.roadmap-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: start; gap: 1rem; }
+.roadmap-board { overflow: clip; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--inset); }
+.roadmap-aside { display: grid; gap: 1rem; }
+.roadmap-guide { padding: 1.2rem; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--panel); }
+.roadmap-guide > svg { color: var(--accent-text); }
+.roadmap-guide h2, .roadmap-guide summary { font-size: 1.2rem; font-weight: 800; }
+.roadmap-guide h2 { margin-top: .45rem; }
+.roadmap-guide summary { cursor: pointer; }
+.roadmap-guide p { margin-block: .35rem .7rem; color: var(--muted); }
+.roadmap-guide dl > div { display: flex; justify-content: space-between; padding-block: .45rem; border-top: 1px solid var(--line); font-size: .86rem; }
+.roadmap-guide dd, .roadmap-guide a { color: var(--accent-text); font-weight: 750; }
+.learning-path { margin: 0 auto; max-width: 31rem; padding: .7rem 1rem 2rem; }
+.learning-step { position: relative; isolation: isolate; min-height: 9rem; content-visibility: auto; contain-intrinsic-size: auto 144px; }
+.learning-station { min-height: 9rem; position: relative; }
+.learning-unit { position: relative; z-index: 1; margin: .85rem 0 0; padding: .55rem .85rem; border: 1px solid var(--roadmap-edge); border-radius: .65rem; background: var(--roadmap-tint); color: var(--ink); font-weight: 800; }
+.learning-connector { position: absolute; inset: auto 0 -4.55rem; width: 100%; height: 9rem; overflow: visible; pointer-events: none; z-index: -1; }
+.learning-connector path { fill: none; stroke: var(--roadmap-edge); stroke-width: 4; stroke-linecap: round; }
+.learning-connector .is-done { stroke: var(--accent-text); stroke-dasharray: 1; }
+.learning-node { position: absolute; top: 50%; left: var(--node-position); translate: -50% -50%; display: grid; place-items: center; width: 3.65rem; aspect-ratio: 1; border: 2px solid var(--roadmap-edge); border-radius: 45%; background: var(--panel); box-shadow: 0 5px 0 var(--roadmap-edge); color: var(--ink); transition: transform var(--motion-fast) var(--motion-ease); }
+.learning-node:hover { transform: translateY(-3px); }
+.learning-node:active { transform: translateY(2px); }
+.learning-step[data-type='TASK'] .learning-node { width: 4rem; }
+.learning-step[data-type='PROJECT'] .learning-node { width: 4.6rem; border-radius: 37%; }
+.learning-step[data-complete='true'] .learning-node { background: var(--accent); border-color: var(--accent-text); color: var(--action-ink); box-shadow: 0 5px 0 var(--accent-text); }
+.learning-step[data-current='true'] .learning-node { border-color: var(--accent-text); color: var(--accent-text); box-shadow: 0 0 0 .34rem color-mix(in srgb, var(--accent-text) 20%, transparent), 0 5px 0 var(--accent-text); }
+.learning-node-copy { position: absolute; z-index: -0; top: 50%; left: calc(var(--node-position) + 2.85rem); transform: translateY(-50%); max-width: min(42%, 12rem); padding: .35rem .55rem; border-radius: .55rem; background: var(--inset); }
+.learning-step[data-label-side='left'] .learning-node-copy { left: auto; right: calc(100% - var(--node-position) + 2.85rem); text-align: end; }
+.learning-node-copy span { display: block; color: var(--muted); font-size: .72rem; font-weight: 700; }
+.learning-node-copy strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: clamp(.77rem, 1.8vw, .96rem); line-height: 1.15; }
+.learning-mascot { position: absolute; top: .2rem; left: var(--node-position); translate: -50%; display: flex; align-items: center; gap: .22rem; padding: .2rem .5rem; color: var(--action-ink); background: var(--accent); font-size: .72rem; font-weight: 850; border-radius: 999px; pointer-events: none; }
+.learning-mascot svg { width: 1.15rem; color: currentColor; }
+.pw-celebration { position: fixed; z-index: var(--layer-toast); inset: 35% auto auto 50%; transform: translateX(-50%); pointer-events: none; color: var(--accent-text); font-size: clamp(2rem, 7vw, 4rem); }
+.pw-celebration strong { animation: pw-xp 1.25s ease-out both; display: block; text-shadow: 0 2px 15px var(--canvas); }
+.pw-celebration i { position: absolute; left: 50%; top: 50%; width: .4rem; height: .7rem; border-radius: 2px; animation: pw-confetti 1.15s ease-out both; }
+@keyframes pw-xp { from { transform: translateY(1rem) scale(.8); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(-3rem); opacity: 0; } }
+@keyframes pw-confetti { from { opacity: 1; transform: translateY(-1rem); } to { opacity: 0; transform: translate(var(--piece-x), var(--piece-y)) rotate(var(--piece-angle)); } }
+.pw-finish { margin: auto; max-width: min(29rem, calc(100% - 2rem)); width: 100%; padding: 2rem; border: 1px solid var(--accent-text); border-radius: var(--radius-panel); text-align: center; background: var(--brand-gradient), var(--panel); color: var(--ink); }
+.pw-finish[open] { display: grid; gap: .85rem; justify-items: center; animation: pathwise-enter var(--motion-enter) var(--motion-ease); }
+.pw-finish::backdrop { background: #080c14da; backdrop-filter: blur(10px); }
+.pw-finish > svg { color: var(--accent-text); }
+.pw-finish h2 { font-size: var(--text-section); font-weight: 800; }
+@media (max-width: 55rem) { .roadmap-grid { grid-template-columns: 1fr; } }
+@media (max-width: 47.99rem) {
+  .roadmap-toolbar { flex-wrap: wrap; }
+  .roadmap-continue { position: fixed; bottom: calc(var(--mobile-nav-height, 3.65rem) + .75rem); right: 1rem; box-shadow: var(--shadow); }
+}
+@media (max-width: 26rem) {
+  .learning-path { padding-inline: .45rem; }
+  .learning-node-copy { left: calc(var(--node-position) + 2.35rem); padding-inline: .26rem; }
+  .learning-step[data-label-side='left'] .learning-node-copy { right: calc(100% - var(--node-position) + 2.35rem); }
+  .learning-step[data-type='PROJECT'] .learning-node { width: 4rem; }
+}
