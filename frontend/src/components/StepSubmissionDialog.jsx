@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { validateProof } from '../lib/proofValidation';
 import LearningIcon from './LearningIcon';
+import ReportBrokenLink from './track/ReportBrokenLink';
 import { RouteArtwork } from './PathWiseBrand';
 import { formatStudyTime, httpLink, levelLabels, stepLabels } from '../lib/roadmap';
 import './step-submission.css';
@@ -14,7 +15,7 @@ const fields = {
   PROJECT: ['Project link', 'Share a repository or live demo URL starting with http:// or https://.'],
 };
 
-export default function StepSubmissionDialog({ step, number, onSave, onClose }) {
+export default function StepSubmissionDialog({ step, number, trackId, studyAction, onSave, onClose }) {
   const dialog = useRef(null);
   const heading = useRef(null);
   const input = useRef(null);
@@ -109,7 +110,13 @@ export default function StepSubmissionDialog({ step, number, onSave, onClose }) 
         <button type="button" className="proof-close" aria-label="Close dialog" disabled={saving} onClick={dismiss}>×</button>
       </header>
       <div className="proof-form">
-        {resource && <a className="proof-open-resource pw-button" href={resource} target="_blank" rel="noopener noreferrer">Open resource ↗</a>}
+        {studyAction && <section className="proof-study-action" aria-label="Your study action">
+          <strong>Your study action</strong><p>{studyAction}</p>
+        </section>}
+        <div className="proof-resource-actions">
+          {resource && <a className="pw-button" href={resource} target="_blank" rel="noopener noreferrer">Open resource ↗</a>}
+          <ReportBrokenLink trackId={trackId} resourceId={step.id} />
+        </div>
         {step.completed ? (
           <section className="proof-saved" aria-label="Submitted proof">
             {failure && <p className="proof-error" role="alert">{failure}</p>}

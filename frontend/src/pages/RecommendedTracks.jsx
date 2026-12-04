@@ -44,7 +44,7 @@ function TrackMap({ tracks, current, progress }) {
   );
 }
 
-function TrackCard({ track, reason, current, progress, choosing, choose }) {
+function TrackCard({ track, reason, current, progress, choosing, choose, topMatch }) {
   const style = getTrackStyle(track.name);
   return (
     <article className="track-tile" data-track-tile data-current={current} style={{ '--tile-color': style.color }}>
@@ -54,6 +54,7 @@ function TrackCard({ track, reason, current, progress, choosing, choose }) {
         {progress && <ProgressMeter value={progress.percent} label={`${track.name} progress`} ring />}
       </header>
       {current && <span className="pw-badge">Current track</span>}
+      {topMatch && <span className="pw-badge">Top match</span>}
       {progress?.percent === 100 && <span className="pw-badge">Track complete</span>}
       <h3>{track.name}</h3>
       <p>{track.description}</p>
@@ -124,7 +125,7 @@ export default function RecommendedTracks() {
       (filter === 'completed' && status?.totalCount > 0 && status.completedCount === status.totalCount));
   });
   const activeTrack = tracks.find((track) => track.id === current);
-  const card = (track, reason) => <TrackCard key={track.id} track={track} reason={reason} current={current === track.id}
+  const card = (track, reason, topMatch) => <TrackCard key={track.id} track={track} reason={reason} topMatch={topMatch} current={current === track.id}
     choosing={requested?.track.id ?? null} choose={setRequested} progress={progress[track.id]} />;
 
   return (
@@ -145,7 +146,7 @@ export default function RecommendedTracks() {
       <TrackMap tracks={tracks} current={current} progress={progress} />
       <section className="track-hub-section" aria-labelledby="recommended-title">
         <h2 id="recommended-title">Recommended for you</h2>
-        {recommendations.length ? <div className="track-hub-grid">{recommendations.map(({ track, reason }) => card(track, reason))}</div> : (
+        {recommendations.length ? <div className="track-hub-grid">{recommendations.map(({ track, reason, topMatch }) => card(track, reason, topMatch))}</div> : (
           <EmptyState title="Find your matches" action={<Link to="/onboarding" className="pw-button">Answer the questions</Link>}>Tell us what interests you and we’ll suggest tracks to explore.</EmptyState>
         )}
       </section>

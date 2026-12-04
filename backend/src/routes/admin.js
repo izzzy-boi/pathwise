@@ -13,7 +13,7 @@ const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 
 function parseId(value) {
   const n = Number(value);
-  return Number.isInteger(n) && n > 0 ? n : null;
+  return Number.isInteger(n) && n > 0 && n <= 2147483647 ? n : null;
 }
 
 function isHttpUrl(value) {
@@ -151,6 +151,51 @@ router.get('/resources', async (req, res, next) => {
     return res.json({ resources });
   } catch (err) {
     return next(err);
+  }
+});
+
+router.get('/link-reports', async (req, res, next) => {
+  try {
+    const page = req.query.page === undefined ? 1 : parseId(req.query.page);
+    if (!page || page > 1000000) return res.status(400).json({ error: 'Invalid page.' });
+    const pageSize = 25;
+    const groups = await prisma.linkReport.groupBy({
+      by: ['resourceId'],
+      where: { resolved: false },
+      _count: { _all: true },
+      _max: { createdAt: true },
+      orderBy: [{ _max: { createdAt: 'desc' } }, { resourceId: 'asc' }],
+      skip: (page - 1) * pageSize,
+      take: pageSize + 1,
+    });
+    const items = groups.slice(0, pageSize);
+    const resources = await prisma.resource.findMany({
+      where: { id: { in: items.map(({ resourceId }) => resourceId) } },
+      select: { id: true, title: true, url: true, isActive: true, track: { select: { id: true, name: true } } },
+    });
+    const byId = new Map(resources.map((resource) => [resource.id, resource]));
+    return res.json({
+      reports: items.filter(({ resourceId }) => byId.has(resourceId)).map((item) => ({
+        resource: byId.get(item.resourceId), count: item._count._all, lastReportedAt: item._max.createdAt,
+      })),
+      hasNext: groups.length > pageSize,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.patch('/link-reports/:resourceId/resolve', async (req, res, next) => {
+  try {
+    const resourceId = parseId(req.params.resourceId);
+    if (!resourceId) return res.status(400).json({ error: 'Invalid resource id.' });
+    const { count } = await prisma.linkReport.updateMany({
+      where: { resourceId, resolved: false },
+      data: { resolved: true },
+    });
+    return res.json({ resolved: count });
+  } catch (error) {
+    return next(error);
   }
 });
 

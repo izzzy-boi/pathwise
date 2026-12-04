@@ -8,6 +8,7 @@ import LearningIcon from '../components/LearningIcon';
 import ProgressMeter from '../components/ProgressMeter';
 import TrackProgressHeader from '../components/track/TrackProgressHeader';
 import TrackSwitcher from '../components/track/TrackSwitcher';
+import PersonalPlan from '../components/track/PersonalPlan';
 import useMyTracks from '../hooks/useMyTracks';
 import useTrackSteps from '../hooks/useTrackSteps';
 import Celebration from '../components/Celebration';
@@ -25,6 +26,7 @@ function Roadmap({ id }) {
   const [selection, setSelection] = useState(null);
   const [reward, setReward] = useState(null);
   const [notice, setNotice] = useState('');
+  const [plan, setPlan] = useState([]);
 
   useEffect(() => {
     if (!reward || reward.finished) return;
@@ -88,6 +90,8 @@ function Roadmap({ id }) {
       <TrackProgressHeader track={track} progress={progress} nextStep={next}
         onContinue={continueToStep} streak={streak} />
 
+      <PersonalPlan trackId={id} hasSteps={steps.length > 0} steps={plan} onPlan={setPlan} />
+
       <div className="roadmap-grid">
         <section aria-label="Learning path" className="roadmap-board">
           {steps.length ? <LearningPath steps={steps} open={setSelection} reduced={reduced} reward={reward} /> : (
@@ -113,6 +117,7 @@ function Roadmap({ id }) {
       <Toast>{notice || location.state?.trackNotice}</Toast>
       {selection && <StepSubmissionDialog key={selection.step.id} {...selection}
         step={steps.find((step) => step.id === selection.step.id) ?? selection.step}
+        trackId={id} studyAction={plan.find(({ resourceId }) => resourceId === selection.step.id)?.action}
         onSave={save} onClose={closeStep} />}
       {!selection && <Celebration reward={reward} trackName={track.name} onClose={() => setReward(null)} />}
     </div>

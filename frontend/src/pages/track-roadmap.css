@@ -23,6 +23,12 @@
 .roadmap-rewards span { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 800; }
 .roadmap-rewards svg { color: var(--accent-text); }
 .roadmap-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: start; gap: 1rem; }
+.roadmap-personal-plan { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
+.roadmap-personal-plan > div { flex: 1 1 12rem; }
+.roadmap-personal-plan h2 { font-size: 1.05rem; font-weight: 800; }
+.roadmap-personal-plan p { color: var(--muted); font-size: .86rem; }
+.roadmap-personal-plan p[role="alert"] { color: var(--danger); }
+.roadmap-plan-icon { display: grid; place-items: center; width: 2.55rem; height: 2.55rem; border: 1px solid var(--line); border-radius: .75rem; color: var(--accent-text); background: var(--selected); }
 .roadmap-board { overflow: clip; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--inset); }
 .roadmap-aside { display: grid; gap: 1rem; }
 .roadmap-guide { padding: 1.2rem; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--panel); }
