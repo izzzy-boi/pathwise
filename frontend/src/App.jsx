@@ -12,6 +12,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const ResourceManager = lazy(() => import('./pages/ResourceManager'));
+const LinkReports = lazy(() => import('./pages/LinkReports'));
 const RecommendedTracks = lazy(() => import('./pages/RecommendedTracks'));
 const TrackRoadmap = lazy(() => import('./pages/TrackRoadmap'));
 const Profile = lazy(() => import('./pages/Profile'));
@@ -25,6 +26,7 @@ export default function App() {
       
       <Route element={<RequireAuth adminOnly />}>
         <Route path="/admin" element={<ResourceManager />} />
+        <Route path="/admin/link-reports" element={<LinkReports />} />
       </Route>
 
       <Route element={<Layout focused />}>

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Toast } from '../components/Feedback';
 import { useMotionPreference } from '../hooks/useMotionPreference';
 import { httpLink } from '../lib/roadmap';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import PathWiseLoading from '../components/PathWiseLoading';
 import ThemeToggle from '../components/ThemeToggle';
@@ -214,6 +214,8 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
 }
 
 export default function ResourceManager() {
+  const [searchParams] = useSearchParams();
+  const requestedResource = Number(searchParams.get('resource'));
   const reduced = useMotionPreference();
   const [resources, setResources] = useState([]);
   const [tracks, setTracks] = useState([]);
@@ -240,7 +242,9 @@ export default function ResourceManager() {
           return { ...track, color: style?.color ?? '#C8F135', icon: style?.id };
         });
         setTracks(loadedTracks);
-        setSelectedTrackId(loadedTracks[0]?.id ?? null);
+        const toEdit = resourceData.resources.find(({ id }) => id === requestedResource);
+        setSelectedTrackId(toEdit?.trackId ?? loadedTracks[0]?.id ?? null);
+        setFormResource(toEdit ?? null);
         setResources(resourceData.resources);
       })
       .catch((failure) => {
@@ -251,7 +255,7 @@ export default function ResourceManager() {
       });
 
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, requestedResource]);
 
   const selectedTrack = tracks.find((track) => track.id === selectedTrackId);
   const trackResources = resources.filter(
@@ -352,7 +356,10 @@ export default function ResourceManager() {
             <span className="rounded-md bg-(--accent) px-2 py-1 font-bold text-(--action-ink)">Admin</span>
           </span>
           <span className="text-sm font-medium">Resource Manager</span>
-          <div className="ml-auto"><ThemeToggle /></div>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Link className={secondaryButton} to="/admin/link-reports">Broken link reports</Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

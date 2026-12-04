@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreTracks, pickRecommendations } = require('../src/services/matching');
+const { scoreTracks, pickRecommendations, findAnswerKeywords } = require('../src/services/matching');
 const { extractProfile } = require('../src/services/profile');
 
 const TRACKS = [
@@ -26,8 +26,18 @@ for (const [keywords, expected] of profiles) {
   });
 }
 
-test('no matching keywords returns fewer than 2 recommendations', () => {
+test('no matching keywords returns no recommendations', () => {
   assert.deepEqual(pickRecommendations(scoreTracks(['unknown'], TRACKS)), []);
+});
+
+test('a single strong track is still recommended', () => {
+  const result = pickRecommendations(scoreTracks(['android', 'kotlin'], TRACKS));
+  assert.deepEqual(result.map(({id}) => id), [3]);
+});
+
+test('offline matching ignores negated interests and preserves distinct tags', () => {
+  const keywords = findAnswerKeywords([{text: 'I dislike React but enjoy Node.js and APIs.'}], ['react', 'node.js', 'apis', 'ai']);
+  assert.deepEqual(keywords, ['node.js', 'apis']);
 });
 
 test('tie is resolved by lower track id', () => {

@@ -45,6 +45,7 @@ model User {
   profile     Profile?
   answers     Answer[]
   userTracks  UserTrack[]
+  roadmapPlans RoadmapPlan[]
   progress    Progress[]
   linkReports LinkReport[]
 
@@ -87,6 +88,7 @@ model Track {
 
   resources  Resource[]
   userTracks UserTrack[]
+  roadmapPlans RoadmapPlan[]
 
   @@map("tracks")
 }
@@ -157,5 +159,19 @@ model LinkReport {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([resolved])
+  @@index([resourceId, resolved])
   @@map("link_reports")
+}
+
+model RoadmapPlan {
+  userId    String @map("user_id")
+  trackId   Int    @map("track_id")
+  signature String
+  actions   Json
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([userId, trackId])
+  @@map("roadmap_plans")
 }

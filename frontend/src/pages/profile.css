@@ -143,6 +143,8 @@
 .profile-account dl div + div { border-top: 1px solid var(--line); }
 .profile-account dt { color: var(--muted); font-size: .88rem; }
 .profile-account dd { overflow-wrap: anywhere; text-align: end; font-size: .93rem; font-weight: 700; }
+.profile-account-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; align-items: center; margin-top: .65rem; }
+.profile-account-actions p { color: var(--muted); font-size: .88rem; }
 
 .profile-matching {
   display: flex;

@@ -110,7 +110,6 @@ body:has(.proof-dialog[open]) { overflow: hidden; }
 .proof-form [aria-invalid="true"] { border-color: var(--danger); }
 .proof-form .proof-error { color: var(--danger); margin-top: .55rem; }
 
-.proof-open-resource { margin-bottom: 1rem; }
 .proof-saved { display: grid; justify-items: start; gap: .5rem; overflow-wrap: anywhere; }
 .proof-saved a { color: var(--accent-text); text-decoration: underline; }
 
@@ -121,6 +120,13 @@ body:has(.proof-dialog[open]) { overflow: hidden; }
   gap: .65rem;
   margin-top: 1.15rem;
 }
+.proof-mode { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .85rem; }
+.proof-mode legend { font-weight: 750; margin-bottom: .4rem; }
+.proof-mode label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem .65rem; border: 1px solid var(--control-line); border-radius: var(--radius-control); }
+.proof-mode label:has(:checked) { color: var(--selected-ink); background: var(--selected); border-color: var(--accent-text); }
+.proof-form .proof-mode input { width: 1rem; height: 1rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent-text); }
+.proof-spinner { width: 1rem; height: 1rem; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: proof-spin .7s linear infinite; }
+@keyframes proof-spin { to { transform: rotate(360deg); } }
 
 .proof-actions button:disabled, .proof-close:disabled {
   cursor: wait;
@@ -135,3 +141,8 @@ body:has(.proof-dialog[open]) { overflow: hidden; }
   .proof-dialog { width: 100%; max-width: 100%; margin: auto 0 0; max-height: calc(100dvh - 1rem); border-radius: 1.45rem 1.45rem 0 0; }
   .proof-form { padding-bottom: max(1.15rem, env(safe-area-inset-bottom)); }
 }
+.proof-resource-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: 1rem; }
+.proof-report { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--muted); font-size: .86rem; }
+.proof-report [role="alert"] { color: var(--danger); }
+.proof-study-action { padding: .75rem .9rem; margin-bottom: .8rem; border-inline-start: 3px solid var(--accent-text); border-radius: .6rem; background: var(--inset); }
+.proof-study-action p { margin-top: .25rem; color: var(--muted); }

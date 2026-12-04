@@ -1,0 +1,19 @@
+.track-switcher { width: min(36rem, calc(100% - 2rem)); max-height: min(85dvh, 42rem); margin: auto; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: var(--radius-card); box-shadow: var(--shadow); overscroll-behavior: contain; }
+.track-switcher::backdrop { background: color-mix(in srgb, #000 68%, transparent); }
+.track-switcher[open] { animation: pathwise-enter var(--motion-enter) var(--motion-ease); }
+body:has(.track-switcher[open]) { overflow: hidden; }
+.track-switcher-content { display: grid; gap: .65rem; padding: 1rem; }
+.track-switcher header, .track-switcher-actions { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.track-switcher h2 { font-size: 1.35rem; font-weight: 800; }
+.track-switcher-confirm { display: grid; gap: .8rem; }
+.track-switcher-confirm > p, .track-switcher-list span:not(.pw-progress span) { color: var(--muted); }
+.track-switcher p[role='alert'] { color: var(--danger); }
+.track-switcher p[role='alert'] button { text-decoration: underline; min-height: 44px; }
+.track-switcher-list { display: grid; gap: .4rem; }
+.track-switcher-list button { display: grid; gap: .3rem; width: 100%; padding: .6rem .75rem; text-align: start; border: 1px solid var(--line); border-radius: .75rem; background: var(--inset); }
+.track-switcher-list button:enabled:hover { border-color: var(--accent-text); }
+.track-switcher-list button > span { font-size: .85rem; }
+.track-switcher-list .pw-progress { margin-top: .2rem; height: .35rem; }
+@media (max-width: 35rem) {
+  .track-switcher { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 1.3rem 1.3rem 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}

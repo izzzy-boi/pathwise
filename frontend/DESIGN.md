@@ -12,7 +12,7 @@ The landing page uses a cinematic introduction and editorial type. The student a
 
 - `PathWiseBrand` and `RouteArtwork` carry the existing visual identity. `LearningIcon` provides the pictograms used on steps and navigation.
 - `ProgressMeter` renders a ring or bar with an accessible label. `EmptyState`, `Skeleton`, `Toast`, and `PathWiseLoading` cover feedback states.
-- `StepSubmissionDialog` uses the resource type to choose a proof field and implements the backend’s 20 or 30 character minimum, URL rules, and 2,000 character limit. A successful API response updates the roadmap. The profile uses saved proof and timestamps from track endpoints.
+- `StepSubmissionDialog` uses the resource type to choose a proof field and implements the backend’s 20 or 30 character minimum, URL rules, and 2,000 character limit. A successful API response updates the roadmap immediately. `useMyTracks` refreshes when `pathwise:track-progress` fires after a step completion or track switch.
 - `CommandPalette` provides quick navigation. Its settings and the home footer expose the reduce-motion preference.
 
 ## Motion and loading
@@ -20,7 +20,7 @@ The landing page uses a cinematic introduction and editorial type. The student a
 - Short CSS transitions use the shared easing curve. Motion springs support questionnaire transitions, with a static equivalent under reduced motion. Theme reveal uses View Transitions where available and applies immediately otherwise.
 - The landing page loads GSAP ScrollTrigger on first scroll. Scroll effects use transforms, and the technology marquee pauses off-screen. Track filtering uses Flip. The roadmap uses MotionPath for the next marker and small CSS celebrations after saved proof.
 - Mobile and data-saving visitors start with the video poster and can start the muted video explicitly. Desktop autoplay pauses outside the hero. Auth, roadmap, profile, admin, and onboarding use lazy route chunks.
-- The roadmap defers rendering offscreen titles while keeping the steps keyboard accessible. Track XP is completed weight. Streaks use local dates from completion timestamps. The profile counts tracks with recorded progress because the existing API does not expose a list of all previously selected tracks.
+- The roadmap defers rendering offscreen titles while keeping the steps keyboard accessible. Track XP is completed weight. Streaks use local dates from completion timestamps. The profile uses `/tracks/mine` for track progress and `/me/progress` for activity. Activity and lifetime totals include completed work on hidden resources. Track progress includes active resources only.
 
 ## Review
 
