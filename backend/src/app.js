@@ -11,6 +11,7 @@ const authRoutes = require('./routes/auth');
 const adminRoutes = require('./routes/admin');
 const onboardingRoutes = require('./routes/onboarding');
 const trackRoutes = require('./routes/tracks');
+const meRoutes = require('./routes/me');
 const { requireAuth, requireRole } = require('./middleware/auth');
 
 const app = express();
@@ -35,6 +36,7 @@ app.use('/auth', authRoutes);
 app.use('/admin', requireAuth, requireRole('ADMIN'), adminRoutes);
 app.use('/onboarding', requireAuth, onboardingRoutes);
 app.use('/tracks', requireAuth, trackRoutes);
+app.use('/me', requireAuth, meRoutes);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found.' }));
 

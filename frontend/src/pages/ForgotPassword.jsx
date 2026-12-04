@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import AuthHero from '../components/AuthHero';
+import LearningIcon from '../components/LearningIcon';
+import '../components/auth-polish.css';
 import { api } from '../lib/api';
 
 export default function ForgotPassword() {
@@ -25,7 +28,9 @@ export default function ForgotPassword() {
   }
 
   return (
-    <section className="pathwise-glass mx-auto max-w-lg p-5 sm:p-9">
+    <div className="recovery-layout">
+      <AuthHero photo="/login-photo.png" showNavigation={false} />
+    <section className="pathwise-glass auth-panel mx-auto max-w-lg p-5 sm:p-9">
       <h1 className="text-3xl font-bold">Reset your password</h1>
       <p className="mt-2 text-(--muted)">Enter your email and we’ll send a reset link if an account exists.</p>
 
@@ -44,7 +49,7 @@ export default function ForgotPassword() {
         </label>
 
         {error && <p role="alert" className="text-sm text-(--danger)">{error}</p>}
-        {message && <p role="status" className="text-sm text-(--success)">{message}</p>}
+        {message && <p role="status" className="account-success text-sm text-(--success)"><LearningIcon type="CHECK" size={18} />{message}</p>}
 
         <button
           type="submit"
@@ -59,5 +64,6 @@ export default function ForgotPassword() {
         Back to log in
       </Link>
     </section>
+    </div>
   );
 }

@@ -21,7 +21,7 @@ cd backend
 npm install
 copy .env.example .env        (Mac/Linux: cp .env.example .env)
 ```
-Open `.env` and set `DATABASE_URL` and `JWT_SECRET`. For AI matching, set `LLM_API_KEY` to a Gemini API key and keep `LLM_MODEL=gemini-4-carbon`. Then:
+Open `.env` and set `DATABASE_URL` and `JWT_SECRET`. For AI matching and personal roadmap plans, set `LLM_API_KEY` to a Gemini API key. The default model is `gemini-3.5-flash-lite`, and you can set `LLM_MODEL` to a compatible Gemini model available to your project. Then run:
 ```
 npx prisma migrate dev
 npx prisma generate
@@ -39,6 +39,12 @@ copy .env.example .env        (Mac/Linux: cp .env.example .env)
 npm run dev
 ```
 Open http://localhost:5173. The home page should show **API status: connected**.
+
+## Deploying the AI and broken link features
+
+Apply `npx prisma migrate deploy` against the deployed database before starting the new API version, and run `npx prisma generate` in the backend build. Set `LLM_API_KEY` on the backend service. If `LLM_MODEL` is already set, use a model available to that Gemini project.
+
+After deploying, answer onboarding questions as a student, open the top track match, and choose **Create my plan**. Check the study action on the first two roadmap steps. Report a resource link, then sign in as an admin and check **Broken link reports** in Resource Manager.
 
 ## Team rules
 

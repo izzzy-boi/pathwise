@@ -1,0 +1,14 @@
+.account-success { display: flex; align-items: center; gap: .55rem; }
+.account-success svg { flex: none; color: var(--success); }
+.recovery-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.recovery-controls meter { width: min(10rem, 100%); accent-color: var(--accent-text); }
+.auth-panel :is(input:not([type='radio']), textarea):focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-text) 12%, transparent); }
+.auth-panel [role='alert'] { animation: auth-feedback 220ms ease-in-out; }
+@keyframes auth-feedback { 25% { transform: translateX(-3px); } 65% { transform: translateX(3px); } }
+.recovery-layout { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1fr); border-radius: var(--radius-panel); overflow: clip; border: 1px solid var(--line); background: var(--panel); }
+.recovery-layout > :nth-child(2) { max-width: none; width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+@media (max-width: 48rem) {
+  .recovery-layout { grid-template-columns: 1fr; }
+  .recovery-layout .auth-map-stage { min-height: 132px; }
+  .recovery-layout .auth-map { width: min(100%, 265px); }
+}

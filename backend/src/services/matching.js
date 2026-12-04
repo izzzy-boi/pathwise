@@ -13,8 +13,18 @@ function scoreTracks(keywords, tracks) {
 
 function pickRecommendations(scored) {
   const positive = scored.filter((track) => track.score > 0).slice(0, 3);
-  if (positive.length < 2) return [];
   return positive;
 }
 
-module.exports = { scoreTracks, pickRecommendations };
+function findAnswerKeywords(answers, vocabulary) {
+  const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const statements = answers.flatMap(({ text }) => text.split(/[!?\n]|\.\s|\bbut\b/i))
+    .filter((text) => !/\b(?:not|never|dislike|hate|avoid|don['’]t)\b/i.test(text))
+    .map(normalize);
+  return vocabulary.filter((keyword) => {
+    const term = normalize(keyword);
+    return term && statements.some((statement) => ` ${statement} `.includes(` ${term} `));
+  });
+}
+
+module.exports = { scoreTracks, pickRecommendations, findAnswerKeywords };
