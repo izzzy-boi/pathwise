@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Toast } from '../components/Feedback';
+import { useMotionPreference } from '../hooks/useMotionPreference';
+import { httpLink } from '../lib/roadmap';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import PathWiseLoading from '../components/PathWiseLoading';
@@ -210,6 +214,7 @@ function ResourceForm({ resource, tracks, onSave, onCancel, busy }) {
 }
 
 export default function ResourceManager() {
+  const reduced = useMotionPreference();
   const [resources, setResources] = useState([]);
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -221,6 +226,8 @@ export default function ResourceManager() {
   const [formResource, setFormResource] = useState(null);
   const [draftOrder, setDraftOrder] = useState(null);
   const [notice, setNotice] = useState('');
+  const [query, setQuery] = useState('');
+  const [draggingId, setDraggingId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -251,7 +258,8 @@ export default function ResourceManager() {
     (resource) => resource.trackId === selectedTrackId,
   );
   const hiddenCount = trackResources.filter((resource) => !resource.isActive).length;
-  const visibleRows = draftOrder ?? trackResources;
+  const visibleRows = draftOrder ?? trackResources.filter((resource) =>
+    `${resource.title} ${resource.type} ${resource.url}`.toLowerCase().includes(query.trim().toLowerCase()));
   const isReordering = draftOrder !== null;
 
   function openAddForm() {
@@ -322,6 +330,19 @@ export default function ResourceManager() {
       setNotice('Resource order saved.');
     });
   }
+  function dropResource(targetId) {
+    if (busy || draggingId == null || draggingId === targetId) return;
+    setDraftOrder((current) => {
+      const from = current.findIndex((resource) => resource.id === draggingId);
+      const to = current.findIndex((resource) => resource.id === targetId);
+      if (from === -1 || to === -1) return current;
+      const next = [...current];
+      const [removed] = next.splice(from, 1);
+      next.splice(to, 0, removed);
+      return next;
+    });
+    setDraggingId(null);
+  }
   return (
     <main className="min-h-dvh bg-(--canvas) text-(--ink)">
       <header className="border-b border-(--line)">
@@ -336,7 +357,7 @@ export default function ResourceManager() {
       </header>
 
       <div className="mx-auto max-w-7xl lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside className="hidden border-r border-(--line) px-5 py-8 lg:block">
+        <aside className="hidden self-start border-r border-(--line) px-5 py-8 lg:sticky lg:top-0 lg:block lg:max-h-dvh lg:overflow-y-auto">
           <h2 className="mb-5 text-xl font-bold">Career tracks</h2>
           <div role="group" aria-label="Career tracks" className="relative grid gap-2 before:absolute before:inset-y-6 before:left-[7px] before:w-px before:bg-(--control-line)">
             {tracks.map((track) => (
@@ -381,7 +402,7 @@ export default function ResourceManager() {
           </div>
         ) : !selectedTrack ? (
           <p>No tracks are available.</p>
-        ) : formResource ? (
+        ) : formResource && !formResource.id ? (
           <ResourceForm
             resource={formResource}
             tracks={tracks}
@@ -436,15 +457,18 @@ export default function ResourceManager() {
             <section aria-labelledby="selected-track" className="mt-7">
               <h2 id="selected-track" className="text-xl font-bold">{isReordering ? 'Reorder resources' : 'Route editor'}</h2>
               <p className="mt-1 text-sm text-(--muted)">
-                {isReordering ? 'Use the arrows to move resources, then save the order.' : `Manage the resources and order for the ${selectedTrack.name} track.`}
+                {isReordering ? 'Drag a row or use the arrows, then save the order.' : `Manage the resources and order for the ${selectedTrack.name} track.`}
               </p>
-              <p role="status" className={notice ? 'mt-4 text-sm text-(--accent-text)' : 'sr-only'}>
-                {notice}
-              </p>
+              <Toast>{notice}</Toast>
+              {!isReordering && <label className="sticky top-0 z-10 mt-4 block rounded-xl bg-(--canvas) py-2">
+                <span className="sr-only">Filter resources</span>
+                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Filter resources" className={inputClass} disabled={Boolean(formResource)} />
+              </label>}
 
               {visibleRows.length === 0 ? (
                 <p className="mt-4 rounded-xl border border-(--line) bg-(--panel) p-5 text-(--muted)">
-                  No resources in this track yet.
+                  {trackResources.length ? 'No resources match your search.' : 'No resources in this track yet.'}
                 </p>
               ) : (
                 <div className="mt-4 overflow-hidden rounded-xl border border-(--line) bg-(--inset)">
@@ -460,6 +484,20 @@ export default function ResourceManager() {
                     <li
                       key={resource.id}
                       className="group relative grid grid-cols-[2rem_minmax(0,1fr)] gap-4"
+                      draggable={isReordering && !busy}
+                      onDragStart={(event) => {
+                        if (!isReordering || busy) return;
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', String(resource.id));
+                        setDraggingId(resource.id);
+                      }}
+                      onDragEnd={() => setDraggingId(null)}
+                      onDragOver={(event) => { if (isReordering && draggingId != null) event.preventDefault(); }}
+                      onDrop={(event) => {
+                        if (!isReordering) return;
+                        event.preventDefault();
+                        dropResource(resource.id);
+                      }}
                     >
                       {index < visibleRows.length - 1 && (
                         <span
@@ -480,14 +518,14 @@ export default function ResourceManager() {
                             {resource.title}
                           </h3>
                           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-(--muted)">
-                            <a
-                              href={resource.url}
+                            {httpLink(resource.url) && <a
+                              href={httpLink(resource.url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="break-words underline hover:text-(--accent-text)"
                             >
                               {new URL(resource.url).hostname}
-                            </a>
+                            </a>}
                             <span>{resource.level?.toLowerCase()}</span>
                             {resource.estMinutes && <span>{resource.estMinutes} min</span>}
                             {resource._count?.linkReports > 0 && (
@@ -528,6 +566,8 @@ export default function ResourceManager() {
                             <button
                               type="button"
                               className={`${secondaryButton} px-2 lg:px-3`}
+                              disabled={busy || Boolean(formResource)}
+                              aria-expanded={formResource?.id === resource.id}
                               onClick={() => {
                                 setNotice('');
                                 setFormResource(resource);
@@ -538,13 +578,23 @@ export default function ResourceManager() {
                             <button
                               type="button"
                               className={`${secondaryButton} px-2 lg:px-3`}
-                              disabled={busy} onClick={() => toggleVisibility(resource)}
+                              disabled={busy || Boolean(formResource)} onClick={() => toggleVisibility(resource)}
                             >
                               {!resource.isActive ? 'Show' : 'Hide'}
                             </button>
                           </div>
                         )}
                       </div>
+                      <AnimatePresence initial={false}>
+                        {formResource?.id === resource.id && (
+                          <motion.div className="col-span-full mb-4 min-w-0"
+                            initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                            exit={reduced ? undefined : { opacity: 0, y: -6 }}>
+                            <ResourceForm resource={formResource} tracks={tracks} busy={busy} onSave={saveResource}
+                              onCancel={() => { setFormResource(null); setError(''); }} />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </li>
                   ))}
                 </ol>
