@@ -2,12 +2,12 @@
 
 const express = require('express');
 const prisma = require('../db');
+const { WEIGHTS } = require('../services/progress');
 
 const router = express.Router();
 
 const TYPES = ['VIDEO', 'ARTICLE', 'TASK', 'PROJECT'];
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
-const WEIGHTS = { VIDEO: 1, ARTICLE: 1, TASK: 2, PROJECT: 5 }; // used for the progress percentage
 
 // ---------- helpers ----------
 
