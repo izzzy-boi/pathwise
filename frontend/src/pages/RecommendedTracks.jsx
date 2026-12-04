@@ -15,16 +15,44 @@ import './tracks.css';
 
 gsap.registerPlugin(useGSAP, Flip);
 
+function TrackMap({ tracks, current, progress }) {
+  if (!tracks.length) return null;
+  return (
+    <section className="track-map" aria-labelledby="track-map-title">
+      <h2 id="track-map-title">Your track map</h2>
+      <ul className="track-map-stations" role="list" tabIndex={0} aria-label="Tracks on the map">
+        {tracks.map((track) => {
+          const status = progress[track.id];
+          const finished = status?.totalCount > 0 && status.completedCount === status.totalCount;
+          const active = track.id === current;
+          return (
+            <li key={track.id} style={{ '--station-color': getTrackStyle(track.name).color }}>
+              <Link to={`/tracks/${track.id}`} aria-current={active ? 'true' : undefined}>
+                <span className="track-map-stop">
+                  <LearningIcon type={finished ? 'PROJECT' : 'MAP'} size={17} />
+                </span>
+                <strong>{track.name}</strong>
+                <span>{active ? 'Current track' : finished ? 'Completed' : status ? `${status.percent}% complete` : 'Preview roadmap'}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function TrackCard({ track, reason, current, progress, choosing, choose }) {
   const style = getTrackStyle(track.name);
   return (
     <article className="track-tile" data-track-tile data-current={current} style={{ '--tile-color': style.color }}>
       <RouteArtwork className="track-tile-art" />
       <header>
-        <div className="track-tile-icon"><LearningIcon type={current ? 'MAP' : 'PROJECT'} /></div>
+        <div className="track-tile-icon"><LearningIcon type={progress?.percent === 100 ? 'PROJECT' : 'MAP'} /></div>
         {progress && <ProgressMeter value={progress.percent} label={`${track.name} progress`} ring />}
       </header>
       {current && <span className="pw-badge">Current track</span>}
+      {progress?.percent === 100 && <span className="pw-badge">Track complete</span>}
       <h3>{track.name}</h3>
       <p>{track.description}</p>
       {reason && <details><summary>Why this fits you</summary><p>{reason}</p></details>}
@@ -121,6 +149,7 @@ export default function RecommendedTracks() {
       </header>
       {error && <p className="track-hub-error" role="alert">{error}</p>}
       {activeTrack && <section className="track-hub-current"><div><p>Current track</p><h2>{activeTrack.name}</h2></div><Link className="pw-button pw-button--primary" to={`/tracks/${current}`}>Open roadmap →</Link></section>}
+      <TrackMap tracks={tracks} current={current} progress={progress} />
       <section className="track-hub-section" aria-labelledby="recommended-title">
         <h2 id="recommended-title">Recommended for you</h2>
         {recommendations.length ? <div className="track-hub-grid">{recommendations.map(({ track, reason }) => card(track, reason))}</div> : (

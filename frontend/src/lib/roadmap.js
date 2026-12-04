@@ -53,4 +53,10 @@ export const widerRoadmaps = {
   data: ['data-analyst', 'Collect and clean data, then use analysis and visualizations to answer useful questions.'],
   cybersecurity: ['cyber-security', 'Explore how to protect accounts, networks, and software systems.'],
   system: ['system-design', 'Learn how to make tradeoffs when services need to handle more traffic and data.'],
+  'ui/ux': ['ux-design', 'Discover user needs, turn ideas into prototypes, and test your decisions with real people.'],
+  game: ['game-developer', 'Build small playable loops before adding game systems, visuals, and polishing the controls.'],
+  embedded: ['computer-science', 'Learn how memory, logic, and operating systems support software running on a device.'],
+  blockchain: ['blockchain', 'Understand distributed ledgers and how applications use transactions and smart contracts.'],
+  'full-stack': ['full-stack', 'Connect a working interface to a service and data store, then deploy and maintain the complete application.'],
+  site: ['devops', 'Explore service health, alerting, deployment, and operating software reliably.'],
 };

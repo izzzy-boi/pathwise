@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useOutlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { useMotionPreference } from '../hooks/useMotionPreference';
-import { motionEase, motionDuration } from '../motion/tokens';
 import CommandPalette from './CommandPalette';
 import LearningIcon from './LearningIcon';
 import MotionToggle from './MotionToggle';
@@ -151,14 +149,7 @@ export default function Layout({ focused = false }) {
 
       <main id="main-content" tabIndex={-1} className={`site-content${isHome ? ' site-content-home' : ''}`}>
         <RouteArtwork className="shell-route" />
-        <AnimatePresence initial={false} mode="wait">
-          <motion.div key={pathname} initial={reduced ? false : { opacity: 0, y: 9, scale: .995 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, y: -5 }}
-            transition={{ duration: reduced ? 0 : motionDuration.quick, ease: motionEase }}>
-            {outlet}
-          </motion.div>
-        </AnimatePresence>
+        <div key={pathname} className={isHome ? undefined : 'site-route-enter'}>{outlet}</div>
       </main>
       {!focused && <CommandPalette dialog={palette} user={user} />}
       {!focused && user && (

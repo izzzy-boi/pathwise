@@ -10,34 +10,51 @@ gsap.registerPlugin(useGSAP, MotionPathPlugin);
 
 const stations = [50, 23, 23, 50, 77, 77];
 
+function getUnitStarts(steps) {
+  const units = new Map();
+  for (const [index, step] of steps.entries()) {
+    if (index === 0 || step.level !== steps[index - 1].level) {
+      units.set(index, units.size + 1);
+    }
+  }
+  return units;
+}
+
 export default function LearningPath({ steps, open, reduced, reward }) {
   const path = useRef(null);
+  const units = getUnitStarts(steps);
   useGSAP(() => {
     if (!reward || reduced || reward.finished) return;
     const mascot = path.current.querySelector('.learning-mascot');
     if (!mascot) return;
-    const draw = path.current.querySelector('[data-step="' + reward.id + '"] .learning-segment');
+    const draw = path.current.querySelector('[data-step="' + reward.id + '"] .learning-segment.is-done');
     if (draw) gsap.fromTo(draw, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .65 });
-    gsap.fromTo(mascot, { opacity: 0 }, {
-      opacity: 1, duration: .62,
-      motionPath: { path: [{ x: -40, y: -24 }, { x: -18, y: -34 }, { x: 0, y: 0 }] },
-    });
+    if (draw && draw.parentElement.parentElement.nextElementSibling?.contains(mascot)) {
+      const start = draw.getPointAtLength(0).matrixTransform(draw.getScreenCTM());
+      const middle = draw.getPointAtLength(draw.getTotalLength() / 2).matrixTransform(draw.getScreenCTM());
+      const end = draw.getPointAtLength(draw.getTotalLength()).matrixTransform(draw.getScreenCTM());
+      gsap.fromTo(mascot, { opacity: 0 }, {
+        opacity: 1, duration: .62,
+        motionPath: { path: [start, middle, end].map(({ x, y }) => ({ x: x - end.x, y: y - end.y })) },
+      });
+    } else {
+      gsap.from(mascot, { opacity: 0, y: -8, duration: .32 });
+    }
   }, { scope: path, dependencies: [reduced, reward], revertOnUpdate: true });
 
   return (
     <ol className="learning-path" ref={path} aria-label="Roadmap steps">
       {steps.map((step, index) => {
         const slot = index % stations.length;
-        const previous = steps[index - 1];
-        const unitStart = !previous || step.level !== previous.level;
+        const unit = units.get(index);
         const from = stations[slot];
         const to = stations[(index + 1) % stations.length];
         const segmentDone = step.completed && (steps[index + 1]?.completed || steps[index + 1]?.isNext);
         return (
           <li className="learning-step" key={step.id} data-step={step.id}
-            data-current={step.isNext} data-complete={step.completed} data-type={step.type}
+            data-current={step.isNext} data-complete={step.completed} data-type={step.type} data-next-unit={units.has(index + 1)}
             data-label-side={from > 50 ? 'left' : 'right'} style={{ '--node-position': `${from}%` }}>
-            {unitStart && <h2 className="learning-unit">{levelLabels[step.level] || 'Learning steps'}</h2>}
+            {unit && <h2 className="learning-unit">Unit {unit} <span aria-hidden="true">·</span> {levelLabels[step.level] || 'Learning steps'}</h2>}
             <div className="learning-station">
               <div className="learning-node-copy">
                 <span>{String(index + 1).padStart(2, '0')} · {stepLabels[step.type]}</span>

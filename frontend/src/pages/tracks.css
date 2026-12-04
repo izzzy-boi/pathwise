@@ -25,3 +25,13 @@
 .track-filters input { min-height: 48px; width: min(14rem, 61vw); }
 .track-filter-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
 .track-filter-chips [aria-pressed='true'] { background: var(--selected); border-color: var(--accent-text); color: var(--selected-ink); }
+.track-map { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-card); border: 1px solid var(--line); background: var(--inset); }
+.track-map h2 { margin-bottom: .35rem; font-size: 1.15rem; font-weight: 800; }
+.track-map-stations { display: flex; overflow: auto; scroll-snap-type: x proximity; padding: .35rem .15rem .6rem; }
+.track-map-stations li { position: relative; flex: 0 0 min(11rem, 55vw); scroll-snap-align: start; }
+.track-map-stations li:not(:last-child)::before { content: ''; position: absolute; inset: 1.6rem 0 auto 50%; width: 100%; height: 2px; background: var(--control-line); }
+.track-map-stations a { position: relative; display: grid; justify-items: center; gap: .2rem; padding: .2rem .65rem; text-align: center; }
+.track-map-stop { display: grid; place-items: center; width: 2.85rem; aspect-ratio: 1; margin-bottom: .2rem; border-radius: 50%; border: 2px solid var(--station-color); background: var(--panel); }
+.track-map-stations a[aria-current] .track-map-stop { background: var(--accent); color: var(--action-ink); border-color: var(--accent-text); }
+.track-map-stations a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.track-map-stations a > span:last-child { color: var(--muted); font-size: .8rem; }

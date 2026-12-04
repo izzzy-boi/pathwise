@@ -12,7 +12,7 @@ const fields = {
 
 function validate(type, value) {
   if (!value) return 'Add your proof before submitting.';
-  if (value.length > 2000) return 'Keep your proof under 2,001 characters.';
+  if (value.length > 2000) return 'Use 2,000 characters or fewer.';
   if (type === 'PROJECT' && !httpLink(value)) return 'Enter a valid http:// or https:// URL.';
   if (type === 'TASK' && !httpLink(value) && value.length < 30) return 'Add a web link or a note of at least 30 characters.';
   if ((type === 'VIDEO' || type === 'ARTICLE') && value.length < 20) return 'Write at least 20 characters.';

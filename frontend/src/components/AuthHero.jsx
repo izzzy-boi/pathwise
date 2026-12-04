@@ -6,7 +6,7 @@ import { careerTracks } from '../careerTracks';
 
 const routes = careerTracks.slice(0, 5).map((track, index) => ({ ...track, y: 24 + index * 32 }));
 
-export default function AuthHero({ photo }) {
+export default function AuthHero({ photo, showNavigation = true }) {
   const [position, setPosition] = useState(0);
 
   function handleMapAnimationEnd(event) {
@@ -27,10 +27,12 @@ export default function AuthHero({ photo }) {
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#0C1017] via-[#0C1017]/75 to-[#0C1017]/20" />
 
-      <div className="auth-hero-header">
-        <PathWiseBrand />
-        <ThemeToggle />
-      </div>
+      {showNavigation && (
+        <div className="auth-hero-header">
+          <PathWiseBrand />
+          <ThemeToggle />
+        </div>
+      )}
       <div className="auth-map-stage">
         <svg
           key={position}

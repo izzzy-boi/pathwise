@@ -425,7 +425,7 @@ export default function ResourceManager() {
                   <select
                     id="admin-track"
                     value={selectedTrackId}
-                    disabled={busy || isReordering}
+                    disabled={busy || isReordering || Boolean(formResource)}
                     onChange={(event) => {
                       setSelectedTrackId(Number(event.target.value));
                       setNotice('');
@@ -438,10 +438,10 @@ export default function ResourceManager() {
               </div>
               {!isReordering && (
                 <div className="mt-4 flex flex-wrap gap-2 lg:mt-0 lg:shrink-0">
-                  <button type="button" disabled={busy} onClick={openAddForm} className={primaryButton}>+ Add resource</button>
+                  <button type="button" disabled={busy || Boolean(formResource)} onClick={openAddForm} className={primaryButton}>+ Add resource</button>
                   <button
                     type="button"
-                    disabled={busy || trackResources.length < 2}
+                    disabled={busy || Boolean(formResource) || trackResources.length < 2}
                     className={secondaryButton}
                     onClick={() => {
                       setNotice('');
@@ -522,7 +522,7 @@ export default function ResourceManager() {
                               href={httpLink(resource.url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="break-words underline hover:text-(--accent-text)"
+                              className="min-w-0 [overflow-wrap:anywhere] underline hover:text-(--accent-text)"
                             >
                               {new URL(resource.url).hostname}
                             </a>}

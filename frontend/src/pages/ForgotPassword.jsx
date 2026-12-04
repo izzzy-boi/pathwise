@@ -29,7 +29,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="recovery-layout">
-      <AuthHero photo="/login-photo.png" />
+      <AuthHero photo="/login-photo.png" showNavigation={false} />
     <section className="pathwise-glass auth-panel mx-auto max-w-lg p-5 sm:p-9">
       <h1 className="text-3xl font-bold">Reset your password</h1>
       <p className="mt-2 text-(--muted)">Enter your email and we’ll send a reset link if an account exists.</p>

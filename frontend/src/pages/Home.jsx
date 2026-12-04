@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useMotionPreference } from '../hooks/useMotionPreference';
 import MotionToggle from '../components/MotionToggle';
 import LearningIcon from '../components/LearningIcon';
@@ -10,8 +7,6 @@ import { useAuth } from '../components/AuthContext';
 import { PathWiseBrand, RouteArtwork } from '../components/PathWiseBrand';
 import { careerTracks } from '../careerTracks';
 import './home.css';
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const spotlightTracks = careerTracks.slice(0, 5);
 const features = [
@@ -52,43 +47,24 @@ const trackDescriptions = {
 };
 
 function HomeHero({ startPath, startLabel }) {
-  const hero = useRef(null);
   const video = useRef(null);
+  const pausedByUser = useRef(false);
   const reducedMotion = useMotionPreference();
   const [loadVideo, setLoadVideo] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
-
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      if (reducedMotion) return;
-      gsap.from('[data-hero-enter]', {
-        y: 18,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.09,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-      gsap.to(hero.current.querySelector('.hero-route'), {
-        yPercent: 18,
-        ease: 'none',
-        scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: 0.45 },
-      });
-    }, hero);
-    return () => media.revert();
-  }, { scope: hero, dependencies: [reducedMotion], revertOnUpdate: true });
 
   useEffect(() => {
     const player = video.current;
     if (!player) return;
     if (reducedMotion) { player.pause(); return; }
     const connection = navigator.connection;
-    const suitable = !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+    const suitable = matchMedia('(min-width: 64rem)').matches && !connection?.saveData &&
+      !['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
     if (!suitable) return;
     const observe = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
+        if (pausedByUser.current) return;
         if (!loadVideo) setLoadVideo(true);
         else player.play().catch(() => {});
       } else player.pause();
@@ -101,17 +77,21 @@ function HomeHero({ startPath, startLabel }) {
     const player = video.current;
     if (!player) return;
     if (player.paused) {
+      pausedByUser.current = false;
       if (!loadVideo) {
         player.src = '/pathwise-coding.mp4';
         setLoadVideo(true);
       }
       player.play().catch(() => setVideoFailed(true));
     }
-    else player.pause();
+    else {
+      pausedByUser.current = true;
+      player.pause();
+    }
   }
 
   return (
-    <section ref={hero} className="home-hero" aria-labelledby="home-title">
+    <section className="home-hero" aria-labelledby="home-title">
       <video
         ref={video}
         className="hero-video"
@@ -131,7 +111,7 @@ function HomeHero({ startPath, startLabel }) {
       <RouteArtwork className="hero-route" />
 
       <div className="home-copy">
-        <h1 id="home-title" >Find your path <span data-hero-enter>into tech.</span></h1>
+        <h1 id="home-title"><span className="hero-title-line">Find your path</span>{' '}<span className="hero-title-line">into tech.</span></h1>
         <p data-hero-enter>Discover which software engineering tracks fit your interests and get a roadmap for what to learn next.</p>
         <div className="hero-actions" data-hero-enter>
           <Link className="pathwise-cta" to={startPath}>{startLabel} <span aria-hidden="true">↗</span></Link>
@@ -163,35 +143,38 @@ export default function Home() {
   const startPath = user ? '/onboarding' : '/register';
   const startLabel = user ? 'Continue your journey' : 'Find my track';
 
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      if (reduced) return;
-      for (const section of page.current.querySelectorAll('[data-scroll-section]')) {
-        const items = Array.from(section.querySelectorAll('[data-slide]'));
-        gsap.from(items, {
-          x: (index) => index % 2 === 0 ? -26 : 26,
-          y: 14,
-          opacity: 0.4,
-          duration: 0.68,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: section, start: 'clamp(top 89%)', once: true },
-        });
-      }
-    });
-    return () => media.revert();
-  }, { scope: page, dependencies: [reduced], revertOnUpdate: true });
+  useEffect(() => {
+    if (reduced) return;
+    const element = page.current;
+    let cleanup;
+    let active = true;
+    const start = () => {
+      if (!active) return;
+      import('../motion/homeMotion').then(({ setupHomeMotion }) => {
+        if (active) cleanup = setupHomeMotion(element);
+      }).catch(() => { /* Static content stays visible. */ });
+    };
+    function loadOnScroll() {
+      window.removeEventListener('scroll', loadOnScroll);
+      start();
+    }
+    window.addEventListener('scroll', loadOnScroll, { passive: true });
+    if (window.scrollY > 0) loadOnScroll();
+    return () => {
+      active = false;
+      window.removeEventListener('scroll', loadOnScroll);
+      cleanup?.();
+    };
+  }, [reduced]);
 
   return (
     <div ref={page} className="home-page">
       <HomeHero startPath={startPath} startLabel={startLabel} />
 
       <section className="home-facts" aria-label="What you can do with PathWise" data-scroll-section>
-        <div data-slide><strong>3</strong><span>steps from questions to a plan</span></div>
-        <div data-slide><strong>4</strong><span>ways to learn and practise</span></div>
-        <div data-slide><strong>100%</strong><span>your choice of track</span></div>
+        <div data-slide><strong><span className="sr-only">3</span><span data-count="3" aria-hidden="true">3</span></strong><span>steps from questions to a plan</span></div>
+        <div data-slide><strong><span className="sr-only">4</span><span data-count="4" aria-hidden="true">4</span></strong><span>ways to learn and practise</span></div>
+        <div data-slide><strong><span className="sr-only">100%</span><span data-count="100" data-suffix="%" aria-hidden="true">100%</span></strong><span>your choice of track</span></div>
       </section>
       <section id="how-it-works" className="home-section home-process" aria-labelledby="how-title" data-scroll-section>
         <header className="home-section-heading" data-slide>
@@ -237,7 +220,10 @@ export default function Home() {
             <article key={title} data-slide><LearningIcon type={icon} size={32} /><h3>{title}</h3><p>{copy}</p></article>
           ))}
         </div>
-        <div className="home-tech-band" data-slide aria-label="Technologies you can explore">HTML · CSS · JavaScript · SQL · React · Git · Linux · Docker</div>
+        <div className="home-tech-band" data-slide>
+          <span>HTML · CSS · JavaScript · SQL · React · Git · Linux · Docker</span>
+          <span aria-hidden="true">HTML · CSS · JavaScript · SQL · React · Git · Linux · Docker</span>
+        </div>
       </section>
       <section id="about" className="home-section home-about" aria-labelledby="about-title" data-scroll-section>
         <div className="home-about-copy" data-slide>

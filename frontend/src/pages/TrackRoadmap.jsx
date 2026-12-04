@@ -38,7 +38,15 @@ function Roadmap({ id }) {
 
   async function save(proof) {
     const { step } = selection;
-    const data = await completeStep(id, step.id, proof);
+    let data;
+    try {
+      data = await completeStep(id, step.id, proof);
+    } catch (failure) {
+      if (failure.status === 409) {
+        try { setResult(await loadRoadmap(id)); } catch { /* Preserve the earlier roadmap if refresh fails. */ }
+      }
+      throw failure;
+    }
     setResult((current) => applyCompletion(current, data));
     const xp = step.weight || 0;
     setReward({ id: step.id, xp, finished: data.trackCompleted });

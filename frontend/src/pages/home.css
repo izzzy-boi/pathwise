@@ -8,14 +8,19 @@
 .home-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; margin-block: 1rem; }
 .home-facts div { display: grid; gap: .25rem; padding: clamp(.8rem, 4vw, 1.8rem); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); }
 .home-facts strong { font: 780 clamp(1.75rem, 6vw, 3.9rem)/1 var(--display-font); color: var(--accent-text); }
-.home-facts span { color: var(--muted); font-size: clamp(.72rem, 2vw, 1rem); overflow-wrap: anywhere; }
+.home-facts div > span { color: var(--muted); font-size: clamp(.72rem, 2vw, 1rem); overflow-wrap: anywhere; }
 .home-bento { display: grid; grid-template-columns: 1.3fr 1fr; gap: .75rem; margin-top: 1.5rem; }
 .home-bento article { padding: clamp(1.1rem, 4vw, 2.6rem); border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius-card); }
 .home-bento article:first-child { grid-row: span 2; display: grid; align-content: center; background: var(--brand-gradient), var(--panel); }
 .home-bento svg { color: var(--accent-text); margin-bottom: .6rem; }
 .home-bento h3 { font-size: clamp(1.2rem, 3vw, 2rem); line-height: 1.1; font-weight: 770; }
 .home-bento p { max-width: 46ch; margin-top: .5rem; color: var(--muted); }
-.home-tech-band { margin-top: .75rem; padding: .8rem 1rem; border-radius: var(--radius-card); background: var(--selected); color: var(--selected-ink); font: 760 clamp(.9rem, 2.5vw, 1.3rem)/1.6 var(--display-font); text-align: center; }
+.home-tech-band { display: flex; overflow: hidden; margin-top: .75rem; padding: .8rem 1rem; border-radius: var(--radius-card); background: var(--selected); color: var(--selected-ink); font: 760 clamp(.9rem, 2.5vw, 1.3rem)/1.6 var(--display-font); }
+.home-tech-band span { flex: none; min-width: 100%; padding-inline: .8rem; text-align: center; white-space: nowrap; animation: home-marquee 24s linear infinite; animation-play-state: paused; }
+.home-tech-band[data-visible='true']:not(:hover) span { animation-play-state: running; }
+html[data-motion='reduce'] .home-tech-band span { white-space: normal; animation: none; }
+html[data-motion='reduce'] .home-tech-band span + span { display: none; }
+@keyframes home-marquee { to { transform: translateX(-100%); } }
 .home-faq { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem 2rem; }
 .home-faq details { border-bottom: 1px solid var(--line); }
 .home-faq summary { min-height: 48px; padding-block: .8rem; font-weight: 800; cursor: pointer; }
@@ -27,7 +32,7 @@
 @media (max-width: 44rem) {
   .home-bento, .home-faq { grid-template-columns: 1fr; }
   .home-bento article:first-child { grid-row: auto; }
-  .home-track-grid { display: flex; overflow: auto; scroll-snap-type: x mandatory; padding-bottom: .45rem; }
+  .home-page .home-track-grid { display: flex; overflow: auto; scroll-snap-type: x mandatory; padding-bottom: .45rem; }
   .home-track-grid li { flex: 0 0 min(77%, 16rem); scroll-snap-align: start; }
 }
 
@@ -102,10 +107,17 @@
   text-wrap: initial;
 }
 
-.home-copy h1 span {
+.home-copy h1 .hero-title-line {
   display: block;
-  color: #c8f135;
+  animation: hero-title-enter .55s var(--motion-ease) both;
 }
+
+.home-copy h1 .hero-title-line:last-child {
+  color: #c8f135;
+  animation-delay: 70ms;
+}
+
+@keyframes hero-title-enter { from { transform: translateY(.17em); } to { transform: translateY(0); } }
 
 .home-copy p {
   max-width: 35ch;
@@ -338,6 +350,26 @@
   background: var(--panel);
   font-size: .9rem;
   font-weight: 700;
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) .home-process {
+    display: grid;
+    overflow: clip;
+    grid-template-columns: minmax(12rem, .78fr) minmax(0, 1.22fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+  html:not([data-motion='reduce']) .home-process .home-section-heading {
+    position: sticky;
+    top: 7rem;
+    text-align: start;
+    margin-inline: 0;
+  }
+  html:not([data-motion='reduce']) .home-process .home-steps {
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
 }
 
 .home-about-map li::before {

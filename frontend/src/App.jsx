@@ -2,14 +2,14 @@ import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import NotFound from './pages/NotFound';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
+import Home from './pages/Home';
 import RequireAuth from './components/RequireAuth';
 import PathWiseLoading from './components/PathWiseLoading';
 
-const Home = lazy(() => import('./pages/Home'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const ResourceManager = lazy(() => import('./pages/ResourceManager'));
 const RecommendedTracks = lazy(() => import('./pages/RecommendedTracks'));
@@ -38,11 +38,7 @@ export default function App() {
       </Route>
 
       <Route element={<Layout />}>
-        <Route path="/" element={
-          <Suspense fallback={<PathWiseLoading>Loading PathWise…</PathWiseLoading>}>
-            <Home />
-          </Suspense>
-        } />
+        <Route path="/" element={<Home />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route element={<RequireAuth />}>

@@ -42,7 +42,7 @@ export default function ResetPassword() {
 
   return (
     <div className="recovery-layout">
-      <AuthHero photo="/register-photo.png" />
+      <AuthHero photo="/register-photo.png" showNavigation={false} />
     <section className="pathwise-glass auth-panel mx-auto max-w-lg p-5 sm:p-9">
       <h1 className="text-3xl font-bold">Choose a new password</h1>
 
