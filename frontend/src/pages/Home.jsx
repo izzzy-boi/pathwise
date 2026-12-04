@@ -3,13 +3,28 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useReducedMotion } from 'motion/react';
+import { useMotionPreference } from '../hooks/useMotionPreference';
+import MotionToggle from '../components/MotionToggle';
+import LearningIcon from '../components/LearningIcon';
 import { useAuth } from '../components/AuthContext';
 import { PathWiseBrand, RouteArtwork } from '../components/PathWiseBrand';
 import { careerTracks } from '../careerTracks';
 import './home.css';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const spotlightTracks = careerTracks.slice(0, 5);
+const features = [
+  ['TASK', 'Make something you can show', 'Save short notes, links to your solutions, and projects as proof of what you’ve learned.'],
+  ['STAR', 'See the impact of bigger steps', 'A project counts for more than a video or article. Every completed step moves you forward.'],
+  ['MAP', 'Know what to learn next', 'Follow ordered resources you can work through at your own pace.'],
+];
+const faqs = [
+  ['Do I need to know how to code?', 'No. Pick a track that interests you and start with its beginner steps.'],
+  ['Can I choose a different track?', 'Yes. Preview any track and switch whenever you want. Your earlier progress stays with that track.'],
+  ['What counts as proof?', 'Write a note after a video or article, share your solution or a note for a task, or link to a finished project.'],
+  ['Who is PathWise for?', 'PathWise is built for university students exploring software careers, including those just getting started.'],
+];
 
 const steps = [
   {
@@ -19,7 +34,7 @@ const steps = [
   },
   {
     title: 'Compare your matches',
-    description: 'See why a track might fit your answers. You can compare the suggestions and choose any of the five tracks.',
+    description: 'See why a track might fit your answers. You can compare the suggestions and choose any available track.',
     preview: ['Your interests', 'Your work style', 'What you want to learn'],
   },
   {
@@ -39,13 +54,15 @@ const trackDescriptions = {
 function HomeHero({ startPath, startLabel }) {
   const hero = useRef(null);
   const video = useRef(null);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMotionPreference();
+  const [loadVideo, setLoadVideo] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      if (reducedMotion) return;
       gsap.from('[data-hero-enter]', {
         y: 18,
         opacity: 0,
@@ -61,19 +78,35 @@ function HomeHero({ startPath, startLabel }) {
       });
     }, hero);
     return () => media.revert();
-  }, { scope: hero });
+  }, { scope: hero, dependencies: [reducedMotion], revertOnUpdate: true });
 
   useEffect(() => {
     const player = video.current;
     if (!player) return;
-    if (reducedMotion) player.pause();
-    else player.play().catch(() => {});
-  }, [reducedMotion]);
+    if (reducedMotion) { player.pause(); return; }
+    const connection = navigator.connection;
+    const suitable = !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+    if (!suitable) return;
+    const observe = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (!loadVideo) setLoadVideo(true);
+        else player.play().catch(() => {});
+      } else player.pause();
+    }, { threshold: .25 });
+    observe.observe(player);
+    return () => observe.disconnect();
+  }, [reducedMotion, loadVideo]);
 
   function toggleVideo() {
     const player = video.current;
     if (!player) return;
-    if (player.paused) player.play().catch(() => setVideoFailed(true));
+    if (player.paused) {
+      if (!loadVideo) {
+        player.src = '/pathwise-coding.mp4';
+        setLoadVideo(true);
+      }
+      player.play().catch(() => setVideoFailed(true));
+    }
     else player.pause();
   }
 
@@ -89,7 +122,7 @@ function HomeHero({ startPath, startLabel }) {
         playsInline
         preload="none"
         poster="/pathwise-coding-poster.jpg"
-        src="/pathwise-coding.mp4"
+        src={loadVideo ? "/pathwise-coding.mp4" : undefined}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setVideoFailed(true)}
@@ -98,7 +131,7 @@ function HomeHero({ startPath, startLabel }) {
       <RouteArtwork className="hero-route" />
 
       <div className="home-copy">
-        <h1 id="home-title" data-hero-enter>Find your path <span>into tech.</span></h1>
+        <h1 id="home-title" >Find your path <span data-hero-enter>into tech.</span></h1>
         <p data-hero-enter>Discover which software engineering tracks fit your interests and get a roadmap for what to learn next.</p>
         <div className="hero-actions" data-hero-enter>
           <Link className="pathwise-cta" to={startPath}>{startLabel} <span aria-hidden="true">↗</span></Link>
@@ -109,7 +142,7 @@ function HomeHero({ startPath, startLabel }) {
       <div className="hero-track-map" data-hero-enter>
         <RouteArtwork />
         <ul aria-label="Career tracks at a glance" className="hero-track-list">
-          {careerTracks.map(({ id, name, color }) => (
+          {spotlightTracks.map(({ id, name, color }) => (
             <li key={id}><span aria-hidden="true" style={{ backgroundColor: color }} />{name}</li>
           ))}
         </ul>
@@ -126,12 +159,14 @@ function HomeHero({ startPath, startLabel }) {
 export default function Home() {
   const page = useRef(null);
   const { user } = useAuth();
+  const reduced = useMotionPreference();
   const startPath = user ? '/onboarding' : '/register';
   const startLabel = user ? 'Continue your journey' : 'Find my track';
 
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      if (reduced) return;
       for (const section of page.current.querySelectorAll('[data-scroll-section]')) {
         const items = Array.from(section.querySelectorAll('[data-slide]'));
         gsap.from(items, {
@@ -147,12 +182,17 @@ export default function Home() {
       }
     });
     return () => media.revert();
-  }, { scope: page });
+  }, { scope: page, dependencies: [reduced], revertOnUpdate: true });
 
   return (
     <div ref={page} className="home-page">
       <HomeHero startPath={startPath} startLabel={startLabel} />
 
+      <section className="home-facts" aria-label="What you can do with PathWise" data-scroll-section>
+        <div data-slide><strong>3</strong><span>steps from questions to a plan</span></div>
+        <div data-slide><strong>4</strong><span>ways to learn and practise</span></div>
+        <div data-slide><strong>100%</strong><span>your choice of track</span></div>
+      </section>
       <section id="how-it-works" className="home-section home-process" aria-labelledby="how-title" data-scroll-section>
         <header className="home-section-heading" data-slide>
           <h2 id="how-title">How it works</h2>
@@ -178,10 +218,10 @@ export default function Home() {
 
       <section id="career-tracks" className="home-section home-tracks" aria-labelledby="tracks-title" data-scroll-section>
         <header className="home-section-heading" data-slide>
-          <h2 id="tracks-title">Explore the five tracks</h2>
+          <h2 id="tracks-title">Explore career tracks</h2>
         </header>
         <ul className="home-track-grid">
-          {careerTracks.map(({ id, name, color }) => (
+          {spotlightTracks.map(({ id, name, color }) => (
             <li key={id} style={{ '--track-color': color }} data-slide>
               <h3><span aria-hidden="true" />{name}</h3>
               <p>{trackDescriptions[id]}</p>
@@ -190,6 +230,15 @@ export default function Home() {
         </ul>
       </section>
 
+      <section className="home-section home-feature-section" aria-labelledby="features-title" data-scroll-section>
+        <header className="home-section-heading" data-slide><h2 id="features-title">Turn learning into work you can show.</h2></header>
+        <div className="home-bento">
+          {features.map(([icon, title, copy]) => (
+            <article key={title} data-slide><LearningIcon type={icon} size={32} /><h3>{title}</h3><p>{copy}</p></article>
+          ))}
+        </div>
+        <div className="home-tech-band" data-slide aria-label="Technologies you can explore">HTML · CSS · JavaScript · SQL · React · Git · Linux · Docker</div>
+      </section>
       <section id="about" className="home-section home-about" aria-labelledby="about-title" data-scroll-section>
         <div className="home-about-copy" data-slide>
           <h2 id="about-title">About PathWise</h2>
@@ -207,13 +256,26 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="faq" className="home-section home-faq" aria-labelledby="faq-title" data-scroll-section>
+        <h2 id="faq-title" data-slide>Questions before you start?</h2>
+        <div>{faqs.map(([question, answer]) => (
+          <details key={question} data-slide><summary>{question}</summary><p>{answer}</p></details>
+        ))}</div>
+      </section>
+      <section className="home-section home-final" aria-labelledby="home-final-title" data-scroll-section>
+        <RouteArtwork />
+        <h2 id="home-final-title" data-slide>Your first step is yours to choose.</h2>
+        <Link className="pathwise-cta" to={startPath} data-slide>{startLabel} <span aria-hidden="true">↗</span></Link>
+      </section>
       <footer className="home-footer" data-scroll-section>
         <div data-slide><PathWiseBrand /></div>
         <nav aria-label="Footer navigation" data-slide>
           <a href="#how-it-works">How it works</a>
           <a href="#career-tracks">Career tracks</a>
           <a href="#about">About</a>
+          <a href="#faq">FAQ</a>
         </nav>
+        <MotionToggle />
       </footer>
     </div>
   );
