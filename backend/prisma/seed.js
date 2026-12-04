@@ -3,6 +3,7 @@ require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
 const prisma = require('../src/db');
+const { WEIGHTS } = require('../src/services/progress');
 
 const TRACKS = [
   {
@@ -30,9 +31,20 @@ const TRACKS = [
     description: 'Automate software delivery and operate services on cloud infrastructure.',
     tags: ['servers', 'automation', 'cloud', 'linux', 'deployment', 'containers', 'infrastructure', 'ci/cd'],
   },
+  { name: 'Machine Learning and AI', description: 'Use Python, mathematics, and modern machine learning to build intelligent systems.', tags: ['machine learning', 'artificial intelligence', 'python', 'math', 'statistics', 'scikit-learn', 'neural networks', 'pytorch', 'mlops', 'data'] },
+  { name: 'Generative AI and LLM Engineering', description: 'Build applications with prompts, embeddings, retrieval, agents, and language models.', tags: ['generative ai', 'llm', 'prompting', 'embeddings', 'rag', 'agents', 'evaluation', 'python', 'apis', 'data'] },
+  { name: 'Data Science and Analytics', description: 'Turn data into insights with Python, SQL, statistics, and visualization.', tags: ['data science', 'analytics', 'python', 'pandas', 'sql', 'statistics', 'visualization', 'dashboards', 'data'] },
+  { name: 'Data Engineering', description: 'Design reliable pipelines and platforms for collecting, transforming, and serving data.', tags: ['data engineering', 'sql', 'pipelines', 'airflow', 'warehouses', 'streaming', 'python', 'cloud', 'databases', 'data'] },
+  { name: 'Cybersecurity', description: 'Protect systems, networks, applications, and users through secure practices.', tags: ['cybersecurity', 'security', 'networking', 'owasp', 'ethical hacking', 'secure coding', 'penetration testing', 'linux', 'apis'] },
+  { name: 'System Design and Software Architecture', description: 'Design scalable, resilient software systems and make clear architectural tradeoffs.', tags: ['system design', 'architecture', 'scalability', 'distributed systems', 'databases', 'apis', 'microservices', 'design', 'backend'] },
+  { name: 'Data Structures and Algorithms', description: 'Master problem solving, core data structures, and algorithmic interview preparation.', tags: ['algorithms', 'data structures', 'problem solving', 'logic', 'interview', 'python', 'javascript', 'coding'] },
+  { name: 'UI/UX Design', description: 'Research users and create usable, accessible, visually consistent experiences.', tags: ['ui', 'ux', 'design', 'figma', 'design systems', 'research', 'accessibility', 'prototype', 'user interface', 'creativity'] },
+  { name: 'Game Development', description: 'Create games using engines, graphics, gameplay systems, and interactive design.', tags: ['game development', 'unity', 'godot', 'games', 'c#', 'c++', 'graphics', 'game design', 'creativity'] },
+  { name: 'Embedded Systems and IoT', description: 'Build connected devices and low-level software for sensors and embedded hardware.', tags: ['embedded systems', 'iot', 'electronics', 'c', 'c++', 'microcontrollers', 'sensors', 'hardware', 'firmware', 'linux'] },
+  { name: 'Blockchain and Web3', description: 'Understand decentralized applications, smart contracts, and blockchain protocols.', tags: ['blockchain', 'web3', 'smart contracts', 'solidity', 'ethereum', 'cryptography', 'decentralization', 'apis', 'security'] },
+  { name: 'Full-Stack Development', description: 'Build complete applications from accessible interfaces through APIs and databases.', tags: ['full-stack', 'frontend', 'backend', 'javascript', 'react', 'node.js', 'sql', 'databases', 'apis', 'websites'] },
+  { name: 'Site Reliability Engineering', description: 'Operate dependable systems through monitoring, automation, capacity planning, and incident response.', tags: ['sre', 'site reliability', 'monitoring', 'observability', 'automation', 'linux', 'cloud', 'on-call', 'incident response', 'devops'] },
 ];
-
-const WEIGHTS = { VIDEO: 1, ARTICLE: 1, TASK: 2, PROJECT: 5 };
 const TYPES = new Set(Object.keys(WEIGHTS));
 const LEVELS = new Set(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']);
 

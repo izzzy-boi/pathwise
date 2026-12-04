@@ -1,0 +1,29 @@
+track,type,title,url,level,estMinutes
+Backend Development,ARTICLE,Backend Developer Roadmap (roadmap.sh),https://roadmap.sh/backend,BEGINNER,20
+Backend Development,ARTICLE,An overview of HTTP (MDN),https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview,BEGINNER,30
+Backend Development,ARTICLE,Introduction to Node.js,https://nodejs.org/en/learn/getting-started/introduction-to-nodejs,BEGINNER,30
+Backend Development,ARTICLE,Express routing guide,https://expressjs.com/en/guide/routing.html,BEGINNER,30
+Backend Development,TASK,Build a Hello World Express server and add 3 routes,https://expressjs.com/en/starter/hello-world.html,BEGINNER,90
+Backend Development,ARTICLE,Prisma getting started,https://www.prisma.io/docs/getting-started,INTERMEDIATE,45
+Backend Development,ARTICLE,PostgreSQL tutorial,https://www.postgresqltutorial.com/,INTERMEDIATE,120
+Backend Development,ARTICLE,Introduction to JSON Web Tokens,https://jwt.io/introduction,INTERMEDIATE,20
+Backend Development,ARTICLE,OWASP API Security Top 10,https://owasp.org/API-Security/,ADVANCED,45
+Backend Development,PROJECT,Build a REST API with auth (JWT) and a Postgres database,https://expressjs.com/en/starter/hello-world.html,INTERMEDIATE,600
+QA and Testing,ARTICLE,QA Engineer Roadmap (roadmap.sh),https://roadmap.sh/qa,BEGINNER,20
+QA and Testing,ARTICLE,The Practical Test Pyramid (Martin Fowler),https://martinfowler.com/articles/practical-test-pyramid.html,BEGINNER,45
+QA and Testing,ARTICLE,Postman API testing introduction,https://learning.postman.com/docs/introduction/overview/,BEGINNER,30
+QA and Testing,ARTICLE,Jest getting started,https://jestjs.io/docs/getting-started,INTERMEDIATE,40
+QA and Testing,TASK,Write 10 unit tests for a small function library,https://jestjs.io/docs/getting-started,BEGINNER,120
+QA and Testing,ARTICLE,Playwright installation and first test,https://playwright.dev/docs/intro,INTERMEDIATE,45
+QA and Testing,ARTICLE,Selenium WebDriver getting started,https://www.selenium.dev/documentation/webdriver/getting_started/,INTERMEDIATE,45
+QA and Testing,TASK,Write a bug report and test plan for a real website,https://www.ministryoftesting.com/,BEGINNER,90
+QA and Testing,PROJECT,Build an end-to-end Playwright test suite for a web app,https://playwright.dev/docs/intro,ADVANCED,480
+DevOps and Cloud,ARTICLE,DevOps Roadmap (roadmap.sh),https://roadmap.sh/devops,BEGINNER,20
+DevOps and Cloud,ARTICLE,Linux Journey,https://linuxjourney.com/,BEGINNER,180
+DevOps and Cloud,ARTICLE,Pro Git book,https://git-scm.com/book/en/v2,BEGINNER,120
+DevOps and Cloud,ARTICLE,Docker get started,https://docs.docker.com/get-started/,INTERMEDIATE,60
+DevOps and Cloud,TASK,Containerize a Node.js app with a Dockerfile,https://docs.docker.com/get-started/,INTERMEDIATE,120
+DevOps and Cloud,ARTICLE,GitHub Actions quickstart,https://docs.github.com/en/actions/quickstart,INTERMEDIATE,45
+DevOps and Cloud,ARTICLE,Kubernetes basics tutorial,https://kubernetes.io/docs/tutorials/kubernetes-basics/,ADVANCED,90
+DevOps and Cloud,ARTICLE,Terraform tutorials,https://developer.hashicorp.com/terraform/tutorials,ADVANCED,120
+DevOps and Cloud,PROJECT,Set up a CI/CD pipeline that tests and deploys a containerized app,https://docs.github.com/en/actions/quickstart,ADVANCED,600

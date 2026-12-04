@@ -1,5 +1,7 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const prisma = require('../db');
+const { WEIGHTS, calculateProgress, validateProof } = require('../services/progress');
 
 const router = express.Router();
 
@@ -57,6 +59,160 @@ router.post('/:id/select', async (req, res, next) => {
       });
     });
     return res.json({ track: { id: track.id, name: track.name, description: track.description } });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+async function getTrackWithActiveResources(trackId) {
+  const [track, resources] = await Promise.all([
+    prisma.track.findUnique({
+      where: { id: trackId },
+      select: { id: true, name: true, description: true },
+    }),
+    prisma.resource.findMany({
+      where: { trackId, isActive: true },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    }),
+  ]);
+  return { track, resources };
+}
+
+async function getProgressForUser(trackId, userId) {
+  const { track, resources } = await getTrackWithActiveResources(trackId);
+  if (!track) return { track: null, resources: [], progress: null };
+
+  const ids = resources.map((resource) => resource.id);
+  const completions = ids.length === 0
+    ? []
+    : await prisma.progress.findMany({
+        where: { userId, resourceId: { in: ids } },
+        select: { resourceId: true, proof: true, completedAt: true },
+      });
+
+  return {
+    track,
+    resources,
+    completions,
+    progress: calculateProgress(resources, completions.map((completion) => completion.resourceId)),
+  };
+}
+
+router.get('/:id/steps', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'Invalid track id.' });
+    }
+
+    const result = await getProgressForUser(id, req.user.id);
+    if (!result.track) return res.status(404).json({ error: 'Track not found.' });
+
+    const completionsByResource = new Map(
+      result.completions.map((completion) => [completion.resourceId, completion]),
+    );
+    let nextAssigned = false;
+
+    const steps = result.resources.map((resource) => {
+      const completion = completionsByResource.get(resource.id);
+      const completed = Boolean(completion);
+      const isNext = !completed && !nextAssigned;
+      if (isNext) nextAssigned = true;
+      return {
+        id: resource.id,
+        position: resource.position,
+        type: resource.type,
+        title: resource.title,
+        url: resource.url,
+        estMinutes: resource.estMinutes,
+        level: resource.level,
+        weight: Number.isInteger(resource.weight) ? resource.weight : WEIGHTS[resource.type],
+        completed,
+        completedAt: completion ? completion.completedAt.toISOString() : null,
+        proof: completion ? completion.proof : null,
+        isNext,
+      };
+    });
+
+    return res.json({ track: result.track, steps, progress: result.progress });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/:id/progress', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'Invalid track id.' });
+    }
+
+    const result = await getProgressForUser(id, req.user.id);
+    if (!result.track) return res.status(404).json({ error: 'Track not found.' });
+    return res.json({ progress: result.progress });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const completeStepLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user.id,
+  handler: (req, res) => res.status(429).json({ error: 'Too many submissions. Please wait a few minutes and try again.' }),
+});
+
+router.post('/:id/steps/:resourceId/complete', completeStepLimiter, async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const resourceId = Number(req.params.resourceId);
+    if (!Number.isInteger(id) || id < 1) {
+      return res.status(400).json({ error: 'Invalid track id.' });
+    }
+    if (!Number.isInteger(resourceId) || resourceId < 1) {
+      return res.status(400).json({ error: 'Invalid step id.' });
+    }
+
+    const resource = await prisma.resource.findFirst({
+      where: { id: resourceId, trackId: id, isActive: true },
+    });
+    if (!resource) return res.status(404).json({ error: 'Step not found.' });
+
+    const validation = validateProof(resource.type, req.body && req.body.proof);
+    if (!validation.valid) return res.status(400).json({ error: validation.error });
+
+    const existing = await prisma.progress.findUnique({
+      where: { userId_resourceId: { userId: req.user.id, resourceId } },
+    });
+    if (existing) return res.status(409).json({ error: 'You have already completed this step.' });
+
+    let completion;
+    try {
+      completion = await prisma.progress.create({
+        data: { userId: req.user.id, resourceId, proof: validation.proof },
+      });
+    } catch (err) {
+      if (err.code === 'P2002') {
+        return res.status(409).json({ error: 'You have already completed this step.' });
+      }
+      return next(err);
+    }
+
+    const result = await getProgressForUser(id, req.user.id);
+    const trackCompleted = result.progress.totalCount > 0
+      && result.progress.completedCount === result.progress.totalCount;
+
+    return res.status(201).json({
+      completion: {
+        resourceId: completion.resourceId,
+        proof: completion.proof,
+        completedAt: completion.completedAt.toISOString(),
+      },
+      progress: result.progress,
+      trackCompleted,
+    });
   } catch (err) {
     return next(err);
   }
