@@ -65,8 +65,11 @@ function HomeHero({ startPath, startLabel }) {
     const observe = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         if (pausedByUser.current) return;
-        if (!loadVideo) setLoadVideo(true);
-        else player.play().catch(() => {});
+        if (!loadVideo) {
+          player.src = '/pathwise-coding.mp4';
+          setLoadVideo(true);
+        }
+        player.play().catch(() => {});
       } else player.pause();
     }, { threshold: .25 });
     observe.observe(player);
@@ -102,7 +105,6 @@ function HomeHero({ startPath, startLabel }) {
         playsInline
         preload="none"
         poster="/pathwise-coding-poster.jpg"
-        src={loadVideo ? "/pathwise-coding.mp4" : undefined}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setVideoFailed(true)}
