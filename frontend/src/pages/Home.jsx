@@ -20,6 +20,18 @@ const faqs = [
   ['What counts as proof?', 'Write a note after a video or article, share your solution or a note for a task, or link to a finished project.'],
   ['Who is PathWise for?', 'PathWise is built for university students exploring software careers, including those just getting started.'],
 ];
+const team = [
+  ['Folashade', 'Project Manager', 'Set up ClickUp, ran the daily standup and kept the five phases on schedule.'],
+  ['Adanini Taiwo', 'Full-stack & Integration', 'Connected the screens to the API, built the progress bar, next-step button and track switching.'],
+  ['Adesola Adeleye', 'Backend & Database', 'Designed the database and built the auth, onboarding, matching and progress APIs.'],
+  ['Victor Matthew', 'Frontend & UI/UX', 'Drew the wireframes and built the login, onboarding, roadmap and profile screens.'],
+  ['Israel Babalola', 'DevOps & Cloud', 'Set up the repository, hosting, database keys and the staging pipeline.'],
+  ['Kayode', 'Quality Assurance', 'Wrote the test plan and tested login, matching, proof and progress.'],
+  ['Samuel Afolabi', 'Backend Content & QA', 'Backend resource curation and full-flow testing.'],
+  ['Fola (JA)', 'Frontend & API Integration', 'Connected the onboarding screens to the API.'],
+  ['Best Nwadike', 'Business Analyst', 'Requirements, user needs and acceptance checks.'],
+  ['Ebenezer', 'Business Analyst', 'Requirements, user needs and acceptance checks.'],
+];
 
 const steps = [
   {
@@ -45,6 +57,17 @@ const trackDescriptions = {
   qa: 'Find bugs and test that software works as expected.',
   devops: 'Set up deployments and keep cloud services running.',
 };
+
+function getInitials(name) {
+  const visibleName = name
+    .replace(/\s*(?:\([^)]*\)|\[[^\]]*\]|<[^>]*>|\{[^}]*\})/g, '')
+    .trim();
+  return visibleName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join('');
+}
 
 function HomeHero({ startPath, startLabel }) {
   const video = useRef(null);
@@ -244,6 +267,23 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="team" className="home-section home-team" aria-labelledby="team-title" data-scroll-section>
+        <header className="home-section-heading" data-slide>
+          <h2 id="team-title">Meet the team</h2>
+          <p>The students who planned, designed, built and tested PathWise.</p>
+        </header>
+        <ul className="home-team-grid">
+          {team.map(([name, role, description]) => (
+            <li key={name} data-slide>
+              <span className="home-team-avatar" aria-hidden="true">{getInitials(name)}</span>
+              <h3>{name}</h3>
+              <strong>{role}</strong>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="faq" className="home-section home-faq" aria-labelledby="faq-title" data-scroll-section>
         <h2 id="faq-title" data-slide>Questions before you start?</h2>
         <div>{faqs.map(([question, answer]) => (
@@ -261,6 +301,7 @@ export default function Home() {
           <a href="#how-it-works">How it works</a>
           <a href="#career-tracks">Career tracks</a>
           <a href="#about">About</a>
+          <a href="#team">Team</a>
           <a href="#faq">FAQ</a>
         </nav>
         <MotionToggle />

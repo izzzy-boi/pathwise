@@ -296,6 +296,51 @@ html[data-motion='reduce'] .home-tech-band span + span { display: none; }
   background: var(--track-color);
 }
 
+.home-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr));
+  gap: .85rem;
+  margin-top: 1.6rem;
+}
+
+.home-team-grid li {
+  display: grid;
+  align-content: start;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: var(--panel);
+}
+
+.home-team-avatar {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: .85rem;
+  border: 1px solid var(--accent-text);
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--selected-ink);
+  font: 780 1rem/1 var(--display-font);
+}
+
+.home-team-grid h3 {
+  font-family: var(--display-font);
+  color: var(--accent-text);
+}
+
+.home-team-grid strong {
+  margin-top: .25rem;
+  color: var(--selected-ink);
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.home-team-grid p {
+  line-height: 1.55;
+}
+
 .home-about {
   position: relative;
   isolation: isolate;
@@ -407,6 +452,8 @@ html[data-motion='reduce'] .home-tech-band span + span { display: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home-track-grid li { transition: transform 180ms ease, box-shadow 180ms ease; }
   .home-track-grid li:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .home-team-grid li { transition: transform 180ms ease, box-shadow 180ms ease; }
+  .home-team-grid li:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 }
 
 .hero-track-map {
