@@ -269,7 +269,8 @@ export default function Home() {
 
       <section id="team" className="home-section home-team" aria-labelledby="team-title" data-scroll-section>
         <header className="home-section-heading" data-slide>
-          <h2 id="team-title">Meet the team</h2>
+          <span className="home-team-kicker">The people behind PathWise</span>
+          <h2 id="team-title">Meet the <span>Team</span></h2>
           <p>The students who planned, designed, built and tested PathWise.</p>
         </header>
         <ul className="home-team-grid">
