@@ -31,14 +31,6 @@ const fields = [
     type: 'password',
     autoComplete: 'new-password',
   },
-  {
-    name: 'year',
-    label: 'Year of study',
-    type: 'select',
-    autoComplete: 'off',
-    min: 1,
-    max: 5,
-  },
 ];
 
 const fieldClass =
@@ -91,7 +83,6 @@ export default function Register() {
         name: values.get('name'),
         email: values.get('email'),
         password: values.get('password'),
-        year: values.get('year') || null,
       });
       navigate('/onboarding', { replace: true });
     } catch (submitError) {
@@ -122,7 +113,7 @@ export default function Register() {
           </p>
 
           <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-            {fields.map(({ name, label, type, autoComplete, placeholder, min, max }) => {
+            {fields.map(({ name, label, type, autoComplete, placeholder }) => {
               const id = `register-${name}`;
               const isPassword = type === 'password';
               const isMainPassword = name === 'password';
@@ -144,37 +135,20 @@ export default function Register() {
                   </label>
 
                   <div className="relative">
-                    {type === 'select' ? (
-                      <select
-                        id={id}
-                        name={name}
-                        required
-                        defaultValue=""
-                        className={`${fieldClass} border-(--control-line)`}
-                      >
-                        <option value="" disabled>Select your year</option>
-                        {[1, 2, 3, 4, 5].map((year) => (
-                          <option key={year} value={year}>Year {year}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        id={id}
-                        name={name}
-                        type={isVisible ? 'text' : type}
-                        autoComplete={autoComplete}
-                        placeholder={placeholder}
-                        required
-                        min={min}
-                        max={max}
-                        aria-invalid={isInvalid || undefined}
-                        aria-describedby={descriptionId}
-                        onChange={isPassword ? handlePasswordChange : undefined}
-                        className={`${fieldClass} ${isPassword ? 'pr-20' : ''} ${
-                          isInvalid ? 'border-(--danger)' : 'border-(--control-line)'
-                        }`}
-                      />
-                    )}
+                    <input
+                      id={id}
+                      name={name}
+                      type={isVisible ? 'text' : type}
+                      autoComplete={autoComplete}
+                      placeholder={placeholder}
+                      required
+                      aria-invalid={isInvalid || undefined}
+                      aria-describedby={descriptionId}
+                      onChange={isPassword ? handlePasswordChange : undefined}
+                      className={`${fieldClass} ${isPassword ? 'pr-20' : ''} ${
+                        isInvalid ? 'border-(--danger)' : 'border-(--control-line)'
+                      }`}
+                    />
 
                     {isPassword && (
                       <button

@@ -195,7 +195,8 @@ async function readPlan(req, res, next) {
     let actions;
     try {
       actions = await generatePlan(input);
-    } catch {
+    } catch (error) {
+      console.error('Personal plan generation failed:', error);
       return res.status(503).json({ error: 'We couldn’t create a personal plan right now. You can keep learning from the standard roadmap.' });
     }
     const updated = await prisma.roadmapPlan.upsert({
