@@ -24,7 +24,11 @@ async function callModel({ system, user, maxTokens = 500, jsonSchema }) {
           signal: controller.signal,
         },
       );
-      if (!response.ok) throw new Error(`Gemini request failed with status ${response.status}.`);
+      if (!response.ok) {
+        const error = new Error(`Gemini request failed with status ${response.status}.`);
+        error.status = response.status;
+        throw error;
+      }
       const data = await response.json();
       const candidate = data?.candidates?.[0];
       if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
@@ -41,11 +45,15 @@ async function callModel({ system, user, maxTokens = 500, jsonSchema }) {
     }
   };
 
-  try {
-    return await requestOnce();
-  } catch (error) {
-    if (error.name === 'AbortError' || error instanceof TypeError) return await requestOnce();
-    throw error;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await requestOnce();
+    } catch (error) {
+      const retryable = error.name === 'AbortError' || error instanceof TypeError ||
+        (error.status >= 500 && error.status <= 599);
+      if (!retryable || attempt === 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 500 * (2 ** attempt)));
+    }
   }
 }
 

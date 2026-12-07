@@ -65,3 +65,31 @@ test('does not retry non-network Gemini errors', async () => {
     else process.env.LLM_MODEL = originalModel;
   }
 });
+
+test('retries temporary Gemini server errors', async () => {
+  const originalFetch = global.fetch;
+  const originalKey = process.env.LLM_API_KEY;
+  const originalModel = process.env.LLM_MODEL;
+  let calls = 0;
+  process.env.LLM_API_KEY = 'test-key';
+  process.env.LLM_MODEL = 'gemini-test';
+  global.fetch = async () => {
+    calls += 1;
+    if (calls === 1) return { ok: false, status: 503 };
+    return {
+      ok: true,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: 'ready' }] } }] }),
+    };
+  };
+
+  try {
+    assert.equal(await callModel({ system: '', user: '' }), 'ready');
+    assert.equal(calls, 2);
+  } finally {
+    global.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = originalKey;
+    if (originalModel === undefined) delete process.env.LLM_MODEL;
+    else process.env.LLM_MODEL = originalModel;
+  }
+});
